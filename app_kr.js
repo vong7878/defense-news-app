@@ -32,6 +32,7 @@ let allCyberTasks = [];
 let allMemberReports = []; 
 let notifications = []; 
 
+// 🔑 โหลด Notification แยกตาม User / Room
 function loadUserNotifications() {
     const key = currentRoomUser ? `user_notifications_${currentRoomUser}` : 'user_notifications_guest';
     notifications = JSON.parse(localStorage.getItem(key) || '[]');
@@ -74,18 +75,6 @@ const subAdminPins = {
     "SUB_ADMIN_3": "9999" 
 }; 
 
-function isSuperAdmin() { 
-    return Boolean(currentRoomUser && (currentRoomUser.includes('제작자:') || currentRoomUser.includes('ຜູ້ສ້າງ:'))); 
-} 
-
-function isSubAdmin() {
-    return Boolean(currentRoomUser && (currentRoomUser.includes('Admin 부-') || currentRoomUser.includes('Admin ຮອງ')));
-}
-
-function isStaffAccount() {
-    return userRole === 'admin' || isSuperAdmin() || isSubAdmin();
-}
-
 window.addEventListener('DOMContentLoaded', () => { 
     loadUserNotifications();
     loadUserHighScore();
@@ -127,17 +116,15 @@ window.toggleHeaderVis = () => {
     const text = document.getElementById('floating-toggle-text'); 
      
     isHeaderHidden = !isHeaderHidden; 
-    if (header) {
-        if (isHeaderHidden) { 
-            header.classList.add('-translate-y-full', 'opacity-0'); 
-            if (icon) icon.innerText = '👁️'; 
-            if (text) text.innerText = '헤더 보기'; 
-        } else { 
-            header.classList.remove('-translate-y-full', 'opacity-0'); 
-            if (icon) icon.innerText = '🙈'; 
-            if (text) text.innerText = '헤더 숨기기'; 
-        } 
-    }
+    if (isHeaderHidden) { 
+        header.classList.add('-translate-y-full', 'opacity-0'); 
+        if (icon) icon.innerText = '👁️'; 
+        if (text) text.innerText = 'Header 열기'; 
+    } else { 
+        header.classList.remove('-translate-y-full', 'opacity-0'); 
+        if (icon) icon.innerText = '🙈'; 
+        if (text) text.innerText = 'Header 숨기기'; 
+    } 
 }; 
 
 window.toggleSidebarMobile = () => { 
@@ -151,26 +138,28 @@ window.toggleSidebarMobile = () => {
     
     if (!sidebar.classList.contains('hidden')) { 
         sidebar.classList.add('fixed', 'inset-0', 'z-50', 'bg-slate-900/95', 'p-6', 'overflow-y-auto'); 
+
         if (header) {
             header.classList.add('-translate-y-full', 'opacity-0');
             isHeaderHidden = true;
             if (icon) icon.innerText = '👁️';
-            if (text) text.innerText = '헤더 보기';
+            if (text) text.innerText = 'Header 열기';
         }
     } else { 
         sidebar.classList.remove('fixed', 'inset-0', 'z-50', 'bg-slate-900/95', 'p-6', 'overflow-y-auto'); 
+
         if (header) {
             header.classList.remove('-translate-y-full', 'opacity-0');
             isHeaderHidden = false;
             if (icon) icon.innerText = '🙈';
-            if (text) text.innerText = '헤더 숨기기';
+            if (text) text.innerText = 'Header 숨기기';
         }
     } 
 };
 
 function initFirefliesMovement() { 
     const fireflies = document.querySelectorAll('.interactive-firefly'); 
-    fireflies.forEach((ff, index) => { 
+    fireflies.forEach((ff) => { 
         let posX = Math.random() * window.innerWidth * 0.8; 
         let posY = Math.random() * window.innerHeight * 0.8; 
         let speedX = (Math.random() - 0.5) * 1.2; 
@@ -205,8 +194,8 @@ function checkDeviceRestriction() {
     const isDesktop = getDeviceType() === 'desktop'; 
     const isCurrentlyAdmin = userRole === 'admin'; 
     if (isDesktop && !isCurrentlyAdmin) { 
-        document.getElementById('desktop-blocked-modal')?.classList.remove('hidden'); 
-        document.getElementById('room-login-modal')?.classList.add('hidden'); 
+        document.getElementById('desktop-blocked-modal').classList.remove('hidden'); 
+        document.getElementById('room-login-modal').classList.add('hidden'); 
     } 
 } 
 
@@ -221,8 +210,8 @@ function checkLocationRestriction() {
             const maxDistanceKm = 40;  
             const distance = getDistanceFromLatLonInKm(lat, lon, danangLat, danangLon); 
             if (distance > maxDistanceKm) { 
-                document.getElementById('location-blocked-modal')?.classList.remove('hidden'); 
-                document.getElementById('room-login-modal')?.classList.add('hidden'); 
+                document.getElementById('location-blocked-modal').classList.remove('hidden'); 
+                document.getElementById('room-login-modal').classList.add('hidden'); 
             } 
         }, (error) => { console.warn("Geolocation error:", error); }, { timeout: 10000 }); 
     } 
@@ -239,13 +228,13 @@ function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
 function deg2rad(deg) { return deg * (Math.PI/180); } 
 
 window.openAdminLoginFromBlocked = () => { 
-    document.getElementById('desktop-blocked-modal')?.classList.add('hidden'); 
-    document.getElementById('location-blocked-modal')?.classList.add('hidden'); 
-    document.getElementById('room-login-modal')?.classList.remove('hidden'); 
+    document.getElementById('desktop-blocked-modal').classList.add('hidden'); 
+    document.getElementById('location-blocked-modal').classList.add('hidden'); 
+    document.getElementById('room-login-modal').classList.remove('hidden'); 
 }; 
 
 window.startSnakeGame = () => { 
-    document.getElementById('snake-overlay')?.classList.add('hidden'); 
+    document.getElementById('snake-overlay').classList.add('hidden'); 
     snake = [{ x: 120, y: 120 }, { x: 108, y: 120 }, { x: 96, y: 120 }]; 
     score = 0; 
     document.getElementById('snake-score').innerText = score; 
@@ -302,7 +291,7 @@ function gameOver() {
     const overlay = document.getElementById('snake-overlay'); 
     document.getElementById('snake-overlay-title').innerText = '💀 게임이 끝났습니다 (Game Over)'; 
     document.getElementById('snake-overlay-desc').innerHTML = `당신의 점수: <strong class="text-amber-400 text-sm">${score}</strong><br>아래 버튼을 눌러 다시 시작하세요!`; 
-    overlay?.classList.remove('hidden'); 
+    overlay.classList.remove('hidden'); 
 } 
 
 window.changeSnakeDir = (dir) => { 
@@ -331,20 +320,21 @@ window.openGuideModal = () => {
     if (superSec) superSec.classList.add('hidden'); 
 
     if (isSuperAdmin()) { 
-        userSec?.classList.remove('hidden'); 
-        adminSec?.classList.remove('hidden'); 
-        superSec?.classList.remove('hidden'); 
+        if (userSec) userSec.classList.remove('hidden'); 
+        if (adminSec) adminSec.classList.remove('hidden'); 
+        if (superSec) superSec.classList.remove('hidden'); 
     } else if (userRole === 'admin') { 
-        userSec?.classList.remove('hidden'); 
-        adminSec?.classList.remove('hidden'); 
+        if (userSec) userSec.classList.remove('hidden'); 
+        if (adminSec) adminSec.classList.remove('hidden'); 
     } else { 
-        userSec?.classList.remove('hidden'); 
+        if (userSec) userSec.classList.remove('hidden'); 
     } 
     
-    document.getElementById('guide-modal')?.classList.remove('hidden'); 
+    const guideModal = document.getElementById('guide-modal');
+    if (guideModal) guideModal.classList.remove('hidden'); 
 };
 
-window.closeGuideModal = () => document.getElementById('guide-modal')?.classList.add('hidden'); 
+window.closeGuideModal = () => document.getElementById('guide-modal').classList.add('hidden'); 
 
 function initAntiCopyProtection() { 
     document.addEventListener('contextmenu', (e) => e.preventDefault()); 
@@ -398,12 +388,9 @@ function updateNotificationUI() {
     const list = document.getElementById('notification-list'); 
     const unreadCount = notifications.filter(n => !n.read).length; 
 
-    if (badge && bellIcon) {
-        if (unreadCount > 0) { badge.innerText = unreadCount; badge.classList.remove('hidden'); bellIcon.classList.add('animate-bell'); } 
-        else { badge.classList.add('hidden'); bellIcon.classList.remove('animate-bell'); } 
-    }
+    if (unreadCount > 0) { badge.innerText = unreadCount; badge.classList.remove('hidden'); bellIcon.classList.add('animate-bell'); } 
+    else { badge.classList.add('hidden'); bellIcon.classList.remove('animate-bell'); } 
 
-    if (!list) return;
     if (notifications.length === 0) { list.innerHTML = `<div class="p-4 text-center text-slate-500">알림이 없습니다</div>`; return; } 
 
     list.innerHTML = notifications.map(n => ` 
@@ -418,7 +405,7 @@ function updateNotificationUI() {
 } 
 
 window.clickNotificationItem = (postId) => { 
-    document.getElementById('notification-dropdown')?.classList.add('hidden'); 
+    document.getElementById('notification-dropdown').classList.add('hidden'); 
     if (postId) { 
         switchTab('news'); 
         setTimeout(() => { 
@@ -434,7 +421,6 @@ window.clickNotificationItem = (postId) => {
 
 window.toggleNotificationDropdown = () => { 
     const dropdown = document.getElementById('notification-dropdown'); 
-    if (!dropdown) return;
     dropdown.classList.toggle('hidden'); 
     if (!dropdown.classList.contains('hidden')) { 
         notifications.forEach(n => n.read = true); 
@@ -475,18 +461,15 @@ function initRealtimeListeners() {
                 const data = change.doc.data(); 
                 if (currentRoomUser && data.room === currentRoomUser) { 
                     if (data.approved && change.type === "modified") { 
-                        addNotification("🎉 보고서가 승인되었습니다!", `방 (${data.room}) 청결 보고서가 승인되었습니다!`); 
+                        addNotification("🎉 보고서가 승인되었습니다!", `고객님의 방 (${data.room}) 보고서가 승인되었습니다!`); 
                         loadFullScoreSummary(); loadFullScoreboard(); 
                     } 
                     else if (data.specialPoints !== undefined && change.type === "added") { 
                         const pts = data.specialPoints; 
                         const signText = pts > 0 ? `+${pts}` : `${pts}`; 
-                        addNotification("⭐ 특별 점수 조정이 있습니다!", `방 (${data.room}) 점수가 ${signText}점 조정되었습니다!`); 
+                        addNotification("⭐ 특별 점수 조정이 있습니다!", `당신의 방 (${data.room}) 점수가 조정 되었습니다 ${signText} 웹사이트 제작자의 점수!`); 
                         loadFullScoreSummary(); loadFullScoreboard(); 
-                    }
-                    else if (data.allowResubmit === true && change.type === "modified") {
-                        addNotification("🔓 재제출 허용됨!", `방 (${data.room}) 보고서 재제출 권한이 부여되었습니다.`);
-                    }
+                    } 
                 } 
             }); 
         } 
@@ -499,7 +482,7 @@ function initRealtimeListeners() {
                 if (change.type === "added") { 
                     const msgData = change.doc.data(); 
                     if (userRole === 'admin' && msgData.sender !== currentRoomUser) { 
-                        addNotification("💬 관리자 채팅 / 피드백", `${msgData.sender}: ${msgData.text}`); 
+                        addNotification("💬 그룹 메시지 Admin", `${msgData.sender}: ${msgData.text}`); 
                     } 
                 } 
             }); 
@@ -509,7 +492,7 @@ function initRealtimeListeners() {
 }
 
 async function verifySubAdminSession() { 
-    if (userRole === 'admin' && currentRoomUser && isSubAdmin()) { 
+    if (userRole === 'admin' && currentRoomUser && currentRoomUser.startsWith('Admin 부-')) { 
         try { 
             const adminKey = currentRoomUser.includes('1') ? 'SUB_ADMIN_1' : currentRoomUser.includes('2') ? 'SUB_ADMIN_2' : 'SUB_ADMIN_3'; 
             const docRef = doc(db, "admin_sessions", adminKey); 
@@ -531,6 +514,10 @@ async function verifySubAdminSession() {
             } 
         } catch (e) { console.error(e); } 
     } 
+} 
+
+function isSuperAdmin() { 
+    return currentRoomUser && (currentRoomUser.includes('제작자:') || currentRoomUser.includes('ຜູ້ສ້າງ:')); 
 } 
 
 function updateLiveClock() { 
@@ -557,7 +544,7 @@ function checkRoomAuthUI() {
         if (feedbackRoomDisplay) feedbackRoomDisplay.value = currentRoomUser; 
 
         if (authNav) authNav.innerHTML = ` 
-           <div class="text-right">                
+            <div class="text-right">                
                 <span class="text-xs block text-emerald-400 font-bold">🏠 ${currentRoomUser}</span>                
                 <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded text-slate-300 uppercase">${userRole}</span>            
             </div>
@@ -567,32 +554,22 @@ function checkRoomAuthUI() {
         if (userRole === 'admin') { 
             if (adminBox) adminBox.classList.remove('hidden'); 
             if (adminChatLi) adminChatLi.classList.remove('hidden'); 
-            if (isSuperAdmin()) { superAdminSpecialPoints?.classList.remove('hidden'); } 
-            else { superAdminSpecialPoints?.classList.add('hidden'); } 
+            if (isSuperAdmin()) { if(superAdminSpecialPoints) superAdminSpecialPoints.classList.remove('hidden'); } 
+            else { if(superAdminSpecialPoints) superAdminSpecialPoints.classList.add('hidden'); } 
             listenAdminChat(); 
         } else { 
             if (adminBox) adminBox.classList.add('hidden'); 
             if (adminChatLi) adminChatLi.classList.add('hidden'); 
-            superAdminSpecialPoints?.classList.add('hidden'); 
+            if(superAdminSpecialPoints) superAdminSpecialPoints.classList.add('hidden'); 
         } 
     } else { 
         if (roomModal && !(getDeviceType() === 'desktop' && userRole !== 'admin')) { roomModal.classList.remove('hidden'); } 
         if (authNav) authNav.innerHTML = `<span class="text-xs text-amber-400 font-semibold">⚠️ 먼저 방을 선택해 주세요</span>`; 
         if (adminBox) adminBox.classList.add('hidden'); 
         if (adminChatLi) adminChatLi.classList.add('hidden'); 
-        superAdminSpecialPoints?.classList.add('hidden'); 
+        if(superAdminSpecialPoints) superAdminSpecialPoints.classList.add('hidden'); 
     } 
 }
-
-const roomDisplays = ['member-room-display', 'feedback-room-display'];
-roomDisplays.forEach(id => {
-    const el = document.getElementById(id);
-    const activeUser = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : '';
-    if (el && activeUser) {
-        const roomNum = String(activeUser).replace(/[^0-9]/g, '');
-        el.value = roomNum ? `${typeof t === 'function' ? t('room') : '방'} ${roomNum}` : activeUser;
-    }
-});
 
 window.searchNews = function searchNews() {
     const searchInput = document.getElementById('search-input');
@@ -614,7 +591,7 @@ window.handleLoginTypeChange = (val) => {
         if (adminFields) adminFields.classList.remove('hidden'); 
     } else if (val.startsWith('SUB_ADMIN')) { 
         if (subAdminFields) subAdminFields.classList.remove('hidden'); 
-        if (hintElem) hintElem.innerText = (val === 'SUB_ADMIN_1') ? '* 이 ID는 동시에 최대 2대까지 로그인할 수 있습니다' : '* 1개의 ID는 1대의 기기에서 로그인할 수 있습니다'; 
+        if (hintElem) hintElem.innerText = (val === 'SUB_ADMIN_1') ? '* 이 ID는 동시에 최대 2대까지 로그인할 수 있습니다' : '* 1개의 ID는 1대의 기기만 로그인할 수 있습니다'; 
     } 
 };
 
@@ -634,8 +611,8 @@ window.confirmRoomLogin = async () => {
             userRole = 'admin'; 
             localStorage.setItem('current_room_user', currentRoomUser); 
             localStorage.setItem('current_user_role', userRole); 
-            document.getElementById('desktop-blocked-modal')?.classList.add('hidden'); 
-            document.getElementById('location-blocked-modal')?.classList.add('hidden'); 
+            document.getElementById('desktop-blocked-modal').classList.add('hidden'); 
+            document.getElementById('location-blocked-modal').classList.add('hidden'); 
             checkRoomAuthUI(); 
         } catch (err) { alert('제작자 로그인 실패: ' + err.message); } 
     } else if (val.startsWith('SUB_ADMIN')) { 
@@ -648,7 +625,7 @@ window.confirmRoomLogin = async () => {
             if (val === 'SUB_ADMIN_1') { 
                 let devices = docSnap.exists() ? (docSnap.data().devices || []) : []; 
                 if (!devices.includes(deviceSessionId)) { 
-                    if (devices.length >= 2) { alert(`⚠️ "${adminName}" 계정은 2대 기기 로그인 제한에 도달했습니다.`); return; } 
+                    if (devices.length >= 2) { alert(`⚠️ "${adminName}" 이 계정은 2대 기기 로그인 제한에 도달했습니다.`); return; } 
                     devices.push(deviceSessionId); 
                 } 
                 await setDoc(docRef, { devices: devices, timestamp: new Date() }, { merge: true }); 
@@ -656,7 +633,7 @@ window.confirmRoomLogin = async () => {
                 if (docSnap.exists()) { 
                     const data = docSnap.data(); 
                     if (data.deviceId !== deviceSessionId && (Date.now() - (data.timestamp ? data.timestamp.toMillis() : 0) < 7200000)) { 
-                        alert(`⚠️ "${adminName}" 계정은 현재 다른 기기에서 사용 중입니다!`); 
+                        alert(`⚠️ "${adminName}" 현재 다른 모바일 기기에서 사용 중입니다!`); 
                         return; 
                     } 
                 } 
@@ -666,10 +643,10 @@ window.confirmRoomLogin = async () => {
             userRole = 'admin'; 
             localStorage.setItem('current_room_user', currentRoomUser); 
             localStorage.setItem('current_user_role', userRole); 
-            document.getElementById('desktop-blocked-modal')?.classList.add('hidden'); 
-            document.getElementById('location-blocked-modal')?.classList.add('hidden'); 
+            document.getElementById('desktop-blocked-modal').classList.add('hidden'); 
+            document.getElementById('location-blocked-modal').classList.add('hidden'); 
             checkRoomAuthUI(); 
-            alert(`🎉 ${adminName} 로그인 성공!`); 
+            alert(`🎉 로그인 ${adminName} 성공!`); 
         } catch (err) { alert('오류: ' + err.message); } 
     } else { 
         if (getDeviceType() === 'desktop') { alert('⚠️ 사용자의 컴퓨터를 통한 접속이 제한됩니다.'); return; } 
@@ -684,7 +661,7 @@ window.confirmRoomLogin = async () => {
 window.logoutSession = async () => { 
     try { 
         if (userRole === 'admin' && isSuperAdmin()) await signOut(auth); 
-        else if (userRole === 'admin' && currentRoomUser && currentRoomUser.includes('1')) { 
+        else if (userRole === 'admin' && currentRoomUser && currentRoomUser.includes('Admin 부- 1')) { 
             const docRef = doc(db, "admin_sessions", "SUB_ADMIN_1"); 
             const docSnap = await getDoc(docRef); 
             if (docSnap.exists()) { 
@@ -697,8 +674,7 @@ window.logoutSession = async () => {
     localStorage.removeItem('current_user_role'); 
     currentRoomUser = null; 
     userRole = 'user'; 
-    const selectEl = document.getElementById('login-room-select');
-    if (selectEl) selectEl.value = ""; 
+    document.getElementById('login-room-select').value = ""; 
     checkRoomAuthUI(); checkDeviceRestriction(); checkLocationRestriction(); 
 }; 
 
@@ -734,33 +710,33 @@ window.switchTab = (tab) => {
     const newsCategoriesBox = document.getElementById('news-categories-box');
     const fireflyLayer = document.getElementById('firefly-layer'); 
      
-    newsSec?.classList.add('hidden'); 
-    scoreSummarySec?.classList.add('hidden'); 
-    scoreboardSec?.classList.add('hidden'); 
-    cyberSec?.classList.add('hidden'); 
-    memberSec?.classList.add('hidden'); 
-    snakeGameSec?.classList.add('hidden'); 
-    feedbackSec?.classList.add('hidden'); 
-    adminChatSec?.classList.add('hidden'); 
+    if (newsSec) newsSec.classList.add('hidden'); 
+    if (scoreSummarySec) scoreSummarySec.classList.add('hidden'); 
+    if (scoreboardSec) scoreboardSec.classList.add('hidden'); 
+    if (cyberSec) cyberSec.classList.add('hidden'); 
+    if (memberSec) memberSec.classList.add('hidden'); 
+    if (snakeGameSec) snakeGameSec.classList.add('hidden'); 
+    if (feedbackSec) feedbackSec.classList.add('hidden'); 
+    if (adminChatSec) adminChatSec.classList.add('hidden'); 
 
-    if (tab === 'snake-game') { fireflyLayer?.classList.add('hidden'); } 
-    else { fireflyLayer?.classList.remove('hidden'); } 
+    if (tab === 'snake-game') { if (fireflyLayer) fireflyLayer.classList.add('hidden'); } 
+    else { if (fireflyLayer) fireflyLayer.classList.remove('hidden'); } 
 
     if (tab === 'news') { 
-        newsSec?.classList.remove('hidden'); 
-        newsCategoriesBox?.classList.remove('hidden'); 
+        if (newsSec) newsSec.classList.remove('hidden'); 
+        if (newsCategoriesBox) newsCategoriesBox.classList.remove('hidden'); 
         loadNews();
     } 
-    else if (tab === 'score-summary') { scoreSummarySec?.classList.remove('hidden'); newsCategoriesBox?.classList.add('hidden'); loadFullScoreSummary(); } 
-    else if (tab === 'scoreboard') { scoreboardSec?.classList.remove('hidden'); newsCategoriesBox?.classList.add('hidden'); loadFullScoreboard(); } 
-    else if (tab === 'cyber') { cyberSec?.classList.remove('hidden'); newsCategoriesBox?.classList.add('hidden'); loadCyberTasks(); } 
-    else if (tab === 'member') { memberSec?.classList.remove('hidden'); newsCategoriesBox?.classList.add('hidden'); loadMemberReports(); } 
-    else if (tab === 'snake-game') { snakeGameSec?.classList.remove('hidden'); newsCategoriesBox?.classList.add('hidden'); } 
-    else if (tab === 'user-feedback') { feedbackSec?.classList.remove('hidden'); newsCategoriesBox?.classList.add('hidden'); loadUserFeedbacks(); } 
+    else if (tab === 'score-summary') { if (scoreSummarySec) scoreSummarySec.classList.remove('hidden'); if (newsCategoriesBox) newsCategoriesBox.classList.add('hidden'); loadFullScoreSummary(); } 
+    else if (tab === 'scoreboard') { if (scoreboardSec) scoreboardSec.classList.remove('hidden'); if (newsCategoriesBox) newsCategoriesBox.classList.add('hidden'); loadFullScoreboard(); } 
+    else if (tab === 'cyber') { if (cyberSec) cyberSec.classList.remove('hidden'); if (newsCategoriesBox) newsCategoriesBox.classList.add('hidden'); loadCyberTasks(); } 
+    else if (tab === 'member') { if (memberSec) memberSec.classList.remove('hidden'); if (newsCategoriesBox) newsCategoriesBox.classList.add('hidden'); loadMemberReports(); } 
+    else if (tab === 'snake-game') { if (snakeGameSec) snakeGameSec.classList.remove('hidden'); if (newsCategoriesBox) newsCategoriesBox.classList.add('hidden'); } 
+    else if (tab === 'user-feedback') { if (feedbackSec) feedbackSec.classList.remove('hidden'); if (newsCategoriesBox) newsCategoriesBox.classList.add('hidden'); loadUserFeedbacks(); } 
     else if (tab === 'admin-chat') { 
         if (userRole !== 'admin') { alert('⚠️ 관리자(Admin) 전용!'); return; } 
-        adminChatSec?.classList.remove('hidden'); 
-        newsCategoriesBox?.classList.add('hidden'); 
+        if (adminChatSec) adminChatSec.classList.remove('hidden'); 
+        if (newsCategoriesBox) newsCategoriesBox.classList.add('hidden'); 
     } 
 
     const sidebar = document.getElementById('sidebar-container'); 
@@ -779,40 +755,40 @@ window.switchSummaryPeriod = (period) => {
     const monthPicker = document.getElementById('summary-month-picker');
     const yearPicker = document.getElementById('summary-year-picker');
      
-    if (btnW) btnW.className = "px-3.5 py-2 rounded-lg transition text-slate-300 hover:text-white"; 
-    if (btnM) btnM.className = "px-3.5 py-2 rounded-lg transition text-slate-300 hover:text-white"; 
-    if (btnY) btnY.className = "px-3.5 py-2 rounded-lg transition text-slate-300 hover:text-white"; 
+    btnW.className = "px-3.5 py-2 rounded-lg transition text-slate-300 hover:text-white"; 
+    btnM.className = "px-3.5 py-2 rounded-lg transition text-slate-300 hover:text-white"; 
+    btnY.className = "px-3.5 py-2 rounded-lg transition text-slate-300 hover:text-white"; 
 
-    weekPicker?.classList.add('hidden');
-    monthPicker?.classList.add('hidden');
-    yearPicker?.classList.add('hidden');
+    if (weekPicker) weekPicker.classList.add('hidden');
+    if (monthPicker) monthPicker.classList.add('hidden');
+    if (yearPicker) yearPicker.classList.add('hidden');
 
     if (period === 'weekly') { 
-        if (btnW) btnW.className = "px-3.5 py-2 rounded-lg transition bg-amber-500 text-slate-950 font-bold shadow"; 
-        weekPicker?.classList.remove('hidden');
+        btnW.className = "px-3.5 py-2 rounded-lg transition bg-amber-500 text-slate-950 font-bold shadow"; 
+        if (weekPicker) weekPicker.classList.remove('hidden');
     } else if (period === 'monthly') { 
-        if (btnM) btnM.className = "px-3.5 py-2 rounded-lg transition bg-amber-500 text-slate-950 font-bold shadow"; 
-        monthPicker?.classList.remove('hidden');
+        btnM.className = "px-3.5 py-2 rounded-lg transition bg-amber-500 text-slate-950 font-bold shadow"; 
+        if (monthPicker) monthPicker.classList.remove('hidden');
     } else if (period === 'yearly') { 
-        if (btnY) btnY.className = "px-3.5 py-2 rounded-lg transition bg-amber-500 text-slate-950 font-bold shadow"; 
-        yearPicker?.classList.remove('hidden');
+        btnY.className = "px-3.5 py-2 rounded-lg transition bg-amber-500 text-slate-950 font-bold shadow"; 
+        if (yearPicker) yearPicker.classList.remove('hidden');
     } 
 
     loadFullScoreSummary(); 
 };
 
 window.submitUserFeedback = async () => { 
-    if (!currentRoomUser || isStaffAccount()) { 
-        alert('피드백을 작성하기 전에 객실 ID로 로그인해 주세요!'); 
-        document.getElementById('room-login-modal')?.classList.remove('hidden'); return; 
+    if (!currentRoomUser || currentRoomUser.includes('Admin') || isSuperAdmin()) { 
+        alert('댓글을 작성하기 전에 객실 ID로 로그인해 주세요!'); 
+        document.getElementById('room-login-modal').classList.remove('hidden'); return; 
     } 
     const commentText = document.getElementById('feedback-text-input').value.trim(); 
-    if (!commentText) { alert('피드백 내용을 입력해 주세요!'); return; } 
+    if (!commentText) { alert('댓글 내용을 입력해 주세요!'); return; } 
 
     try { 
         await addDoc(collection(db, "user_feedbacks"), { room: currentRoomUser, comment: commentText, date: new Date().toLocaleString('ko-KR'), timestamp: new Date() }); 
-        await addDoc(collection(db, "admin_chats"), { sender: `💬 의 댓글 [${currentRoomUser}]`, text: commentText, time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }), timestamp: new Date() }); 
-        alert('🎉 피드백이 성공적으로 등록되었습니다!'); 
+        await addDoc(collection(db, "admin_chats"), { sender: `💬 댓글 [${currentRoomUser}]`, text: commentText, time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }), timestamp: new Date() }); 
+        alert('🎉 댓글이 성공적으로 등록되었습니다!'); 
         document.getElementById('feedback-text-input').value = ''; 
         loadUserFeedbacks(); 
     } catch (err) { alert('오류: ' + err.message); } 
@@ -823,7 +799,7 @@ async function loadUserFeedbacks() {
     if (!container) return; 
     try { 
         const snapshot = await getDocs(query(collection(db, "user_feedbacks"), orderBy("timestamp", "desc"))); 
-        if (snapshot.empty) { container.innerHTML = `<div class="text-center py-6 text-slate-500">아직 피드백 내역이 없습니다.</div>`; return; } 
+        if (snapshot.empty) { container.innerHTML = `<div class="text-center py-6 text-slate-500">아직 댓글 내역이 없습니다.</div>`; return; } 
         let html = ''; 
         snapshot.forEach(docSnap => { 
             const fb = docSnap.data(); 
@@ -848,7 +824,7 @@ function listenAdminChat() {
     chatUnsubscribe = onSnapshot(query(collection(db, "admin_chats"), orderBy("timestamp", "asc")), (snapshot) => { 
         const container = document.getElementById('admin-chat-messages'); 
         if (!container) return; 
-        if (snapshot.empty) { container.innerHTML = `<div class="text-center py-12 text-slate-500">채팅 메시지가 없습니다.</div>`; return; } 
+        if (snapshot.empty) { container.innerHTML = `<div class="text-center py-12 text-slate-500">아직 채팅 메시지가 없습니다.</div>`; return; } 
         
         const getEmail = (str) => {
             if (!str) return '';
@@ -860,7 +836,7 @@ function listenAdminChat() {
         snapshot.forEach((docSnap) => { 
             const msg = docSnap.data(); 
             const isMe = getEmail(msg.sender) === getEmail(currentRoomUser); 
-            const isFeedback = msg.sender.includes('댓글') || msg.sender.includes('Bình luận') || msg.sender.includes('💬'); 
+            const isFeedback = msg.sender.includes('댓글') || msg.sender.includes('재제출'); 
             
             html += ` 
                 <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} animate-fade-in"> 
@@ -915,10 +891,10 @@ async function loadFullScoreSummary() {
 
         if (currentSummaryPeriod === 'weekly') { 
             selectedFilterText = weekPicker ? weekPicker.value : getCurrentWeekInputString(now);
-            if (topRoomLabel) topRoomLabel.innerText = `1위 방 (${selectedFilterText})`; 
+            if (topRoomLabel) topRoomLabel.innerText = `랭킹룸 1 (${selectedFilterText})`; 
             if (totalPtsLabel) totalPtsLabel.innerText = `총점 (${selectedFilterText})`; 
             if (appCountLabel) appCountLabel.innerText = `승인된 보고서 (${selectedFilterText})`; 
-            if (chartTitle) chartTitle.innerHTML = `<span>📈</span> <span>주간 점수 차트 (${selectedFilterText})</span>`; 
+            if (chartTitle) chartTitle.innerHTML = `<span>📈</span> <span>주간 성적 그래프 (${selectedFilterText})</span>`; 
 
             let scores = {}; let totalPts = 0; let approvedReportsCount = 0; 
             rooms.forEach(r => { scores[r] = 0; }); 
@@ -942,12 +918,12 @@ async function loadFullScoreSummary() {
             }); 
 
             totalPts = Object.values(scores).reduce((a, b) => a + b, 0); 
-            let maxPts = -1; let topRoom = '데이터 없음'; 
+            let maxPts = -1; let topRoom = '데이터가 없습니다'; 
             rooms.forEach(r => { if (scores[r] > maxPts) { maxPts = scores[r]; topRoom = r; } }); 
 
-            if (document.getElementById('summary-top-room')) document.getElementById('summary-top-room').innerText = `${topRoom} (${maxPts}점)`; 
-            if (document.getElementById('summary-total-points')) document.getElementById('summary-total-points').innerText = `${totalPts}점`; 
-            if (document.getElementById('summary-approved-count')) document.getElementById('summary-approved-count').innerText = `${approvedReportsCount}건`; 
+            if (document.getElementById('summary-top-room')) document.getElementById('summary-top-room').innerText = `${topRoom} (${maxPts} 점수)`; 
+            if (document.getElementById('summary-total-points')) document.getElementById('summary-total-points').innerText = `${totalPts} 점수`; 
+            if (document.getElementById('summary-approved-count')) document.getElementById('summary-approved-count').innerText = `${approvedReportsCount} 보고서`; 
 
             const highestPoint = Math.max(...Object.values(scores), 1); 
             container.innerHTML = rooms.map(room => { 
@@ -956,8 +932,8 @@ async function loadFullScoreSummary() {
                 return ` 
                     <div class="space-y-1 bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60 animate-fade-in"> 
                         <div class="flex justify-between items-center text-xs font-semibold"> 
-                            <span class="text-slate-200">🏠 ${room}호</span> 
-                            <span class="text-amber-400 font-bold">${pts}점 (${percent}%)</span> 
+                            <span class="text-slate-200">🏠 ${room}</span> 
+                            <span class="text-amber-400 font-bold">${pts} 점수 (${percent}%)</span> 
                         </div> 
                         <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden border border-slate-700"> 
                             <div class="bg-gradient-to-r from-emerald-500 to-amber-400 h-3 rounded-full transition-all duration-500" style="width: ${percent}%"></div> 
@@ -970,10 +946,10 @@ async function loadFullScoreSummary() {
             selectedFilterText = monthPicker ? monthPicker.value : ''; 
             const [selYear, selMonth] = selectedFilterText.split('-').map(Number);
 
-            if (topRoomLabel) topRoomLabel.innerText = `1위 방 (${selectedFilterText})`; 
-            if (totalPtsLabel) totalPtsLabel.innerText = `월간 총점`; 
-            if (appCountLabel) appCountLabel.innerText = `월간 승인 보고서`; 
-            if (chartTitle) chartTitle.innerHTML = `<span>📈</span> <span>방별 월간 점수 차트 (${selectedFilterText})</span>`; 
+            if (topRoomLabel) topRoomLabel.innerText = `랭킹룸 1 (월 ${selectedFilterText})`; 
+            if (totalPtsLabel) totalPtsLabel.innerText = `이달의 총점`; 
+            if (appCountLabel) appCountLabel.innerText = `이달의 모든 보고서`; 
+            if (chartTitle) chartTitle.innerHTML = `<span>📈</span> <span>호실별 월간 점수 차트 (${selectedFilterText})</span>`; 
 
             let scores = {}; let totalMonthPts = 0; let monthReportsCount = 0;
             rooms.forEach(r => { scores[r] = 0; });
@@ -996,12 +972,12 @@ async function loadFullScoreSummary() {
                 } 
             }); 
 
-            let maxPts = -1; let topRoom = '데이터 없음';
+            let maxPts = -1; let topRoom = '데이터가 없습니다';
             rooms.forEach(r => { if (scores[r] > maxPts) { maxPts = scores[r]; topRoom = r; } });
 
-            if (document.getElementById('summary-top-room')) document.getElementById('summary-top-room').innerText = `${topRoom} (${maxPts}점)`; 
-            if (document.getElementById('summary-total-points')) document.getElementById('summary-total-points').innerText = `${totalMonthPts}점`; 
-            if (document.getElementById('summary-approved-count')) document.getElementById('summary-approved-count').innerText = `${monthReportsCount}건`; 
+            if (document.getElementById('summary-top-room')) document.getElementById('summary-top-room').innerText = `${topRoom} (${maxPts} 점수)`; 
+            if (document.getElementById('summary-total-points')) document.getElementById('summary-total-points').innerText = `${totalMonthPts} 점수`; 
+            if (document.getElementById('summary-approved-count')) document.getElementById('summary-approved-count').innerText = `${monthReportsCount} 보고서`; 
 
             const highestPoint = Math.max(...Object.values(scores), 1); 
             container.innerHTML = rooms.map(room => { 
@@ -1010,8 +986,8 @@ async function loadFullScoreSummary() {
                 return ` 
                     <div class="space-y-1 bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60 animate-fade-in"> 
                         <div class="flex justify-between items-center text-xs font-semibold"> 
-                            <span class="text-amber-300 font-bold">🏠 ${room}호</span> 
-                            <span class="text-emerald-400 font-bold">${pts}점 (${percent}%)</span> 
+                            <span class="text-amber-300 font-bold">🏠 ${room}</span> 
+                            <span class="text-emerald-400 font-bold">${pts} 점수 (${percent}%)</span> 
                         </div> 
                         <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden border border-slate-700"> 
                             <div class="bg-gradient-to-r from-sky-500 to-emerald-400 h-3 rounded-full transition-all duration-500" style="width: ${percent}%"></div> 
@@ -1024,10 +1000,10 @@ async function loadFullScoreSummary() {
             selectedFilterText = yearPicker ? yearPicker.value : String(now.getFullYear());
             const selYear = Number(selectedFilterText);
 
-            if (topRoomLabel) topRoomLabel.innerText = `1위 방 (${selectedFilterText}년)`; 
-            if (totalPtsLabel) totalPtsLabel.innerText = `연간 총점 (${selectedFilterText}년)`; 
-            if (appCountLabel) appCountLabel.innerText = `연간 승인 보고서`; 
-            if (chartTitle) chartTitle.innerHTML = `<span>📈</span> <span>방별 연간 점수 차트 (${selectedFilterText}년)</span>`; 
+            if (topRoomLabel) topRoomLabel.innerText = `순위표 1 (연도 ${selectedFilterText})`; 
+            if (totalPtsLabel) totalPtsLabel.innerText = `연간 총점 (${selectedFilterText})`; 
+            if (appCountLabel) appCountLabel.innerText = `올해 모든 보고서`; 
+            if (chartTitle) chartTitle.innerHTML = `<span>📈</span> <span>호실별 연간 점수 차트 (${selectedFilterText})</span>`; 
             
             let scores = {}; let totalYearPts = 0; let yearReportsCount = 0;
             rooms.forEach(r => { scores[r] = 0; });
@@ -1050,12 +1026,12 @@ async function loadFullScoreSummary() {
                 } 
             }); 
 
-            let maxPts = -1; let topRoom = '데이터 없음';
+            let maxPts = -1; let topRoom = '데이터가 없습니다';
             rooms.forEach(r => { if (scores[r] > maxPts) { maxPts = scores[r]; topRoom = r; } });
 
-            if (document.getElementById('summary-top-room')) document.getElementById('summary-top-room').innerText = `${topRoom} (${maxPts}점)`; 
-            if (document.getElementById('summary-total-points')) document.getElementById('summary-total-points').innerText = `${totalYearPts}점`; 
-            if (document.getElementById('summary-approved-count')) document.getElementById('summary-approved-count').innerText = `${yearReportsCount}건`; 
+            if (document.getElementById('summary-top-room')) document.getElementById('summary-top-room').innerText = `${topRoom} (${maxPts} 점수)`; 
+            if (document.getElementById('summary-total-points')) document.getElementById('summary-total-points').innerText = `${totalYearPts} 점수`; 
+            if (document.getElementById('summary-approved-count')) document.getElementById('summary-approved-count').innerText = `${yearReportsCount} 보고서`; 
 
             const highestPoint = Math.max(...Object.values(scores), 1); 
             container.innerHTML = rooms.map(room => { 
@@ -1064,8 +1040,8 @@ async function loadFullScoreSummary() {
                 return ` 
                     <div class="space-y-1 bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60 animate-fade-in"> 
                         <div class="flex justify-between items-center text-xs font-semibold"> 
-                            <span class="text-amber-300 font-bold">🏠 ${room}호</span> 
-                            <span class="text-emerald-400 font-bold">${pts}점 (${percent}%)</span> 
+                            <span class="text-amber-300 font-bold">🏠 ${room}</span> 
+                            <span class="text-emerald-400 font-bold">${pts} 점수 (${percent}%)</span> 
                         </div> 
                         <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden border border-slate-700"> 
                             <div class="bg-gradient-to-r from-amber-500 to-emerald-400 h-3 rounded-full transition-all duration-500" style="width: ${percent}%"></div> 
@@ -1125,7 +1101,7 @@ async function loadFullScoreboard() {
                             #${index + 1} 
                         </div> 
                         <div> 
-                            <h4 class="font-bold text-slate-100 text-base">${room}호</h4> 
+                            <h4 class="font-bold text-slate-100 text-base">${room}</h4> 
                             <p class="text-xs text-slate-400">상태: 준비 완료</p> 
                         </div> 
                     </div> 
@@ -1216,7 +1192,7 @@ function renderNews(newsList) {
             <div id="post-${item.id}" class="bg-slate-800/85 backdrop-blur border border-slate-700/80 rounded-2xl p-5 space-y-3 shadow-xl animate-fade-in transition-all"> 
                 <div class="flex justify-between items-start"> 
                     <span class="text-xs px-3 py-1 rounded-full font-medium ${item.category === 'notice' ? 'bg-red-950 text-red-300 border border-red-800' : 'bg-emerald-950 text-emerald-300 border border-emerald-800'}"> 
-                        ${item.category === 'notice' ? '📢 긴급 공지' : item.category === 'security' ? '🔒 보안' : '🎖️ 임무/활동'} 
+                        ${item.category === 'notice' ? '📢 긴급 공지' : '🎖️ 임무/활동'} 
                     </span> 
                     <span class="text-xs text-slate-400">${item.date || ''}</span> 
                 </div> 
@@ -1243,7 +1219,7 @@ function renderNews(newsList) {
 } 
 
 window.toggleLike = async (newsId) => { 
-    if (!currentRoomUser) { alert('먼저 호실을 선택해 주세요!'); document.getElementById('room-login-modal')?.classList.remove('hidden'); return; } 
+    if (!currentRoomUser) { alert('먼저 호실을 선택해 주세요!'); document.getElementById('room-login-modal').classList.remove('hidden'); return; } 
     const newsRef = doc(db, "news", newsId); 
     try { 
         await runTransaction(db, async (transaction) => { 
@@ -1261,12 +1237,19 @@ window.toggleLike = async (newsId) => {
 window.handleShare = (id, title, text) => { 
     const baseUrl = window.location.origin + window.location.pathname; 
     currentShareData = { title, text, url: `${baseUrl}#post-${id}` }; 
+    
     const titleElem = document.getElementById('share-modal-title');
-    if (titleElem) titleElem.innerText = title; 
-    document.getElementById('share-modal')?.classList.remove('hidden'); 
+    if (titleElem) {
+        titleElem.innerText = title; 
+    }
+    
+    const shareModal = document.getElementById('share-modal');
+    if (shareModal) {
+        shareModal.classList.remove('hidden'); 
+    }
 };
 
-window.closeShareModal = () => document.getElementById('share-modal')?.classList.add('hidden'); 
+window.closeShareModal = () => document.getElementById('share-modal').classList.add('hidden'); 
 
 window.shareToPlatform = (platform) => { 
     const url = encodeURIComponent(currentShareData.url); 
@@ -1280,17 +1263,17 @@ window.shareToPlatform = (platform) => {
     } 
 }; 
 
-window.openNewsModal = () => { if (!isSuperAdmin()) { alert('웹사이트 제작자 전용!'); return; } document.getElementById('news-modal')?.classList.remove('hidden'); }; 
-window.closeNewsModal = () => document.getElementById('news-modal')?.classList.add('hidden'); 
+window.openNewsModal = () => { if (!isSuperAdmin()) { alert('개발자 전용!'); return; } document.getElementById('news-modal').classList.remove('hidden'); }; 
+window.closeNewsModal = () => document.getElementById('news-modal').classList.add('hidden'); 
 window.openEditNewsModal = (id, title, category, content) => { 
-    if (!isSuperAdmin()) { alert('웹사이트 제작자 전용!'); return; } 
+    if (!isSuperAdmin()) { alert('개발자 전용!'); return; } 
     document.getElementById('edit-news-id').value = id; 
     document.getElementById('edit-news-title').value = title; 
     document.getElementById('edit-news-category').value = category; 
     document.getElementById('edit-news-content').value = content; 
-    document.getElementById('edit-news-modal')?.classList.remove('hidden'); 
+    document.getElementById('edit-news-modal').classList.remove('hidden'); 
 }; 
-window.closeEditNewsModal = () => document.getElementById('edit-news-modal')?.classList.add('hidden'); 
+window.closeEditNewsModal = () => document.getElementById('edit-news-modal').classList.add('hidden'); 
 
 window.saveNews = async () => { 
     if (!isSuperAdmin()) return; 
@@ -1318,6 +1301,7 @@ window.deleteNewsItem = async (id) => {
     if (confirm('이 뉴스를 삭제하시겠습니까?')) { 
         try {
             await deleteDoc(doc(db, "news", id)); 
+
             for (let i = 0; i < localStorage.length; i++) {
                 const key = localStorage.key(i);
                 if (key && key.startsWith('user_notifications_')) {
@@ -1326,9 +1310,11 @@ window.deleteNewsItem = async (id) => {
                     localStorage.setItem(key, JSON.stringify(userNotifs));
                 }
             }
+
             loadUserNotifications();
             updateNotificationUI();
             loadNews(); 
+            
             alert('뉴스 및 관련 알림이 삭제되었습니다!');
         } catch (e) {
             alert('삭제 중 오류가 발생했습니다: ' + e.message);
@@ -1368,7 +1354,7 @@ const uploadMediaSmart = (file) => {
 function getWeekNumber(d) { 
     d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); 
     d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7)); 
-    return `${d.getUTCFullYear()}-W${String(Math.ceil((((d - new Date(d.getUTCFullYear(),0,1))) / 86400000) + 1)/7)).padStart(2, '0')}`; 
+    return `${d.getUTCFullYear()}-W${Math.ceil((((d - new Date(Date.UTC(d.getUTCFullYear(),0,1))) / 86400000) + 1)/7)}`; 
 } 
 
 function checkVideoDuration(file) { 
@@ -1386,12 +1372,11 @@ function checkVideoDuration(file) {
     }); 
 } 
 
-// 새 규칙: 주 1회 1건 제출 가능(요일·시간 무관). 재제출하려면 관리자 권한(allowResubmit) 필요.
+// 새 규칙: 주 1회 제출 가능(요일·시간 제한 없음), 중복 제출 시 관리자 권한 승인 필요
 window.submitMemberReport = async () => { 
-    if (!currentRoomUser || isStaffAccount()) { 
+    if (!currentRoomUser || currentRoomUser.includes('Admin') || isSuperAdmin()) { 
         alert('먼저 호실 ID로 로그인해 주세요!'); 
-        document.getElementById('room-login-modal')?.classList.remove('hidden'); 
-        return; 
+        document.getElementById('room-login-modal').classList.remove('hidden'); return; 
     } 
 
     const now = new Date(); 
@@ -1399,7 +1384,6 @@ window.submitMemberReport = async () => {
     const description = document.getElementById('member-task-desc').value.trim(); 
     const fileInput = document.getElementById('member-media-files'); 
     const statusText = document.getElementById('member-upload-status'); 
-
     if (!name || !description) return alert('정보를 모두 입력해 주세요'); 
 
     const files = fileInput ? fileInput.files : []; 
@@ -1410,25 +1394,43 @@ window.submitMemberReport = async () => {
     if (statusText) statusText.innerText = `⏳ 동영상 길이를 확인하는 중입니다...`; 
     const duration = await checkVideoDuration(videoFile); 
     if (duration > 62) { 
-        alert(`❌ 동영상이 너무 깁니다 (${Math.round(duration)}초)! 최대 1분(60초)까지만 촬영 가능합니다.`); 
+        alert(`❌ 동영상이 너무 깁니다 (${Math.round(duration)} 초)! 최대 1분까지만 촬영 가능합니다.`); 
         if (statusText) statusText.innerText = '⚠️ 1분 이내로 영상을 다시 촬영해 주세요!'; 
         return; 
     } 
 
     const currentWeekStr = getWeekNumber(now); 
     const reportsSnap = await getDocs(collection(db, "member_reports")); 
-    let weeklyReports = [];
+    let submittedThisWeek = false; 
+    let hasResubmitPermission = false; 
+
     reportsSnap.forEach(docSnap => { 
-        const d = docSnap.data();
-        if (d.room === currentRoomUser && d.weekTag === currentWeekStr && d.specialPoints === undefined) {
-            weeklyReports.push({ id: docSnap.id, ...d });
+        const d = docSnap.data(); 
+        if (d.room === currentRoomUser && d.weekTag === currentWeekStr) {
+            submittedThisWeek = true;
+            if (d.resubmitAllowed === true) {
+                hasResubmitPermission = true;
+            }
         }
     }); 
 
-    const hasApprovedResubmit = weeklyReports.some(r => r.allowResubmit === true);
-    if (weeklyReports.length >= 1 && !hasApprovedResubmit) { 
-        return alert('⚠️ 이번 주(1주 1회) 보고서를 이미 제출했습니다! 다시 제출하려면 먼저 관리자에게 권한을 요청해 주세요.'); 
-    } 
+    if (submittedThisWeek && !hasResubmitPermission) {
+        const wantRequest = confirm('⚠️ 귀하의 호실은 이번 주 보고서를 이미 1회 제출했습니다(주 1회 제출 가능, 요일·시간 제한 없음).\n다시 제출하려면 먼저 관리자에게 권한을 요청해야 합니다!\n\n지금 관리자에게 재제출 권한을 요청하시겠습니까?');
+        if (wantRequest) {
+            try {
+                await addDoc(collection(db, "admin_chats"), {
+                    sender: `🔓 재제출 요청 [${currentRoomUser}]`,
+                    text: `${currentRoomUser} (${name}) 님이 이번 주 (${currentWeekStr}) 보고서 재제출 권한을 요청했습니다.`,
+                    time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }),
+                    timestamp: new Date()
+                });
+                alert('✅ 관리자에게 재제출 권한 요청을 보냈습니다. 승인을 기다려 주세요!');
+            } catch (err) {
+                alert('요청 전송 실패: ' + err.message);
+            }
+        }
+        return;
+    }
 
     if (statusText) statusText.innerText = `⏳ 실시간 동영상을 Google Drive에 업로드하는 중입니다...`; 
     try { 
@@ -1438,48 +1440,24 @@ window.submitMemberReport = async () => {
 
         if (statusText) statusText.innerText = `⏳ 보고서를 저장하는 중입니다...`; 
         await addDoc(collection(db, "member_reports"), { 
-            room: currentRoomUser, 
-            name, 
-            description, 
-            mediaItems, 
-            date: new Date().toLocaleString('ko-KR'), 
-            weekTag: currentWeekStr, 
-            approved: false, 
-            allowResubmit: false,
-            createdAt: new Date() 
+            room: currentRoomUser, name, description, mediaItems, date: new Date().toLocaleString('ko-KR'), weekTag: currentWeekStr, approved: false, resubmitAllowed: false, createdAt: new Date() 
         }); 
 
-        if (hasApprovedResubmit) {
-            for (const oldRep of weeklyReports) {
-                if (oldRep.allowResubmit) {
-                    await updateDoc(doc(db, "member_reports", oldRep.id), { allowResubmit: false });
-                }
+        for (const docSnap of reportsSnap.docs) {
+            const d = docSnap.data();
+            if (d.room === currentRoomUser && d.weekTag === currentWeekStr && d.resubmitAllowed === true) {
+                await updateDoc(doc(db, "member_reports", docSnap.id), { resubmitAllowed: false });
             }
         }
 
         alert('🎉 동영상 보고서가 성공적으로 제출되었습니다!'); 
         document.getElementById('member-name').value = ''; 
         document.getElementById('member-task-desc').value = ''; 
-        if (fileInput) fileInput.value = ''; 
+        fileInput.value = ''; 
         if (statusText) statusText.innerText = '⚠️ 영상은 60초 이내로 제한되며 자동으로 Google Drive에 업로드됩니다'; 
         loadMemberReports(); loadFullScoreSummary(); 
-    } catch (e) { 
-        alert(e.message); 
-        if (statusText) statusText.innerText = '❌ 업로드 실패'; 
-    } 
+    } catch (e) { alert(e.message); if (statusText) statusText.innerText = '❌ 업로드 실패'; } 
 }; 
-
-window.grantResubmitPermission = async (reportId, roomName) => {
-    if (userRole !== 'admin') { alert('⚠️ 관리자 전용!'); return; }
-    if (!confirm(`[${roomName}] 방에 이번 주 보고서 재제출 권한을 부여하시겠습니까?`)) return;
-    try {
-        await updateDoc(doc(db, "member_reports", reportId), { allowResubmit: true });
-        alert(`🔓 [${roomName}] 방에 재제출 권한이 부여되었습니다!`);
-        loadMemberReports();
-    } catch (e) {
-        alert('오류: ' + e.message);
-    }
-};
 
 async function loadMemberReports() { 
     const container = document.getElementById('member-reports-container'); 
@@ -1488,11 +1466,6 @@ async function loadMemberReports() {
         const snapshot = await getDocs(collection(db, "member_reports")); 
         allMemberReports = []; 
         snapshot.forEach(docSnap => allMemberReports.push({ id: docSnap.id, ...docSnap.data() })); 
-        allMemberReports.sort((a, b) => {
-            const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (new Date(a.date || 0).getTime() || 0);
-            const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (new Date(b.date || 0).getTime() || 0);
-            return tB - tA;
-        });
         renderMemberReports(); 
     } catch (e) { container.innerHTML = `<div class="text-center py-6 text-red-400">오류: ${e.message}</div>`; } 
 } 
@@ -1513,7 +1486,7 @@ function renderMemberReports() {
 
     const t = typeof getTranslationLabels === 'function' ? getTranslationLabels() : {
         specialPoint: "특별 점수 획득", deductPoint: "점수 차감", noReports: "아직 보고서가 없습니다", 
-        fromAdmin: "웹사이트 제작자로부터", actionPhotos: "활동 사진", approved: "승인됨", 
+        fromAdmin: "웹사이트 제작자로부터", imageAction: "활동 사진", approved: "승인됨", 
         pending: "승인 대기 중", videoDrive: "구글 드라이브 동영상", openDrive: "구글 드라이브에서 동영상 열기", 
         approveBtn: "승인", deleteReportBtn: "보고서 삭제", room: "방", sender: "보낸사람" 
     };
@@ -1533,13 +1506,13 @@ function renderMemberReports() {
 
         return ` 
             <div class="bg-slate-900/85 border ${rep.approved ? 'border-emerald-600' : 'border-slate-700'} rounded-xl p-4 space-y-3 shadow-md animate-fade-in"> 
-                <div class="flex flex-wrap justify-between items-center text-xs border-b border-slate-800 pb-2 gap-2"> 
+                <div class="flex justify-between items-center text-xs border-b border-slate-800 pb-2"> 
                     <span class="font-bold text-emerald-400">🏠 ${t.room}: ${rep.room || ''} | 👤 ${t.sender}: ${rep.name}</span> 
                     <div class="flex items-center space-x-2"> 
-                        ${rep.allowResubmit ? `<span class="px-2 py-0.5 rounded text-[10px] bg-sky-950 text-sky-300 border border-sky-700">🔓 재제출 허용됨</span>` : ''}
                         <span class="px-2 py-0.5 rounded text-[10px] ${rep.approved ? 'bg-emerald-950 text-emerald-300' : 'bg-amber-950 text-amber-300'}"> 
                             ${rep.approved ? `✅ ${t.approved}` : `⏳ ${t.pending}`} 
                         </span> 
+                        ${rep.resubmitAllowed ? `<span class="px-2 py-0.5 rounded text-[10px] bg-sky-950 text-sky-300">🔓 재제출 허용됨</span>` : ''}
                         <span class="text-slate-400">${rep.date || ''}</span> 
                     </div> 
                 </div> 
@@ -1551,7 +1524,7 @@ function renderMemberReports() {
                         if (isImg) { 
                             return ` 
                                 <div class="relative group bg-slate-950 p-2 rounded-xl border border-slate-700 text-center space-y-2"> 
-                                    <span class="text-xs text-emerald-400 font-bold block">📷 ${t.imageAction || t.actionPhotos}</span> 
+                                    <span class="text-xs text-emerald-400 font-bold block">📷 ${t.imageAction || '활동 사진'}</span> 
                                     <img src="${mediaUrl}" alt="Report Image" class="max-h-64 mx-auto rounded-lg object-contain cursor-pointer hover:opacity-95 transition" onclick="window.open('${mediaUrl}')"> 
                                 </div> 
                             `; 
@@ -1565,17 +1538,28 @@ function renderMemberReports() {
                         } 
                     }).join('')} 
                 </div> 
-                <div class="flex flex-wrap justify-end gap-2 pt-2"> 
+                <div class="flex justify-end flex-wrap gap-2 pt-2"> 
                     ${userRole === 'admin' ? ` 
+                        <button onclick="allowRoomResubmit('${rep.id}', '${rep.room || ''}')" class="text-xs bg-sky-600 hover:bg-sky-500 px-3 py-1.5 rounded-lg text-white font-medium">🔓 재제출 허용</button>
                         ${!rep.approved ? `<button onclick="approveMemberReport('${rep.id}')" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-lg text-white font-medium">✅ ${t.approveBtn}</button>` : ''} 
-                        ${rep.specialPoints === undefined && !rep.allowResubmit ? `<button onclick="grantResubmitPermission('${rep.id}', '${rep.room || ''}')" class="text-xs bg-sky-700 hover:bg-sky-600 px-3 py-1.5 rounded-lg text-white font-medium">🔓 재제출 허용</button>` : ''}
-                        ${isSuperAdmin() ? `<button onclick="deleteMemberReport('${rep.id}')" class="text-xs bg-red-950 hover:bg-red-900 px-3 py-1.5 rounded-lg text-red-300">${t.deleteReportBtn}</button>` : ''} 
+                        ${isSuperAdmin() ? `<button onclick="deleteMemberReport('${rep.id}')" class="text-xs bg-red-950 px-3 py-1.5 rounded-lg text-red-300">${t.deleteReportBtn}</button>` : ''} 
                     ` : ''} 
                 </div> 
             </div> 
         `; 
     }).join(''); 
 }
+
+window.allowRoomResubmit = async (reportId, room) => {
+    if (userRole !== 'admin') { alert('⚠️ 관리자 전용!'); return; }
+    try {
+        await updateDoc(doc(db, "member_reports", reportId), { resubmitAllowed: true });
+        alert(`🔓 [${room || '해당'} 방] 이번 주 보고서 재제출 권한을 허용했습니다!`);
+        loadMemberReports();
+    } catch (e) {
+        alert('오류: ' + e.message);
+    }
+};
 
 window.approveMemberReport = async (reportId) => { 
     if (userRole !== 'admin') { alert('⚠️ 관리자 전용!'); return; } 
@@ -1607,8 +1591,8 @@ async function loadCyberTasks() {
         const snapshot = await getDocs(collection(db, "cyber_tasks")); 
         allCyberTasks = []; 
         snapshot.forEach(docSnap => allCyberTasks.push({ id: docSnap.id, ...docSnap.data() })); 
-        const statEl = document.getElementById('stat-cyber-done');
-        if (statEl) statEl.innerText = `${allCyberTasks.length} / ${allCyberTasks.length}`; 
+        const doneEl = document.getElementById('stat-cyber-done');
+        if (doneEl) doneEl.innerText = `${allCyberTasks.length} / ${allCyberTasks.length}`; 
         renderCyberTasks(); 
     } catch (e) { container.innerHTML = `<div class="text-center py-12 text-red-400">오류: ${e.message}</div>`; } 
 } 
@@ -1649,8 +1633,8 @@ function renderCyberTasks() {
                         } else { 
                             return ` 
                                 <div class="relative group bg-slate-950 p-3 rounded-xl border border-slate-700 text-center space-y-2"> 
-                                    <span class="text-xs text-emerald-400 font-bold block">📁 구글 드라이브 동영상</span> 
-                                    <a href="${mediaUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-blue-600 hover:bg-blue-500 text-white text-xs px-4 py-2 rounded-xl shadow transition font-medium">🔗 구글 드라이브에서 동영상 보기</a> 
+                                    <span class="text-xs text-emerald-400 font-bold block">📁 위쪽 동영상 Google Drive</span> 
+                                    <a href="${mediaUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-blue-600 hover:bg-blue-500 text-white text-xs px-4 py-2 rounded-xl shadow transition font-medium">🔗 동영상 보기 Google Drive</a> 
                                 </div> 
                             `; 
                         } 
@@ -1661,19 +1645,19 @@ function renderCyberTasks() {
     }).join(''); 
 } 
 
-window.openCyberModal = () => { if (!isSuperAdmin()) { alert('웹사이트 제작자 전용!'); return; } document.getElementById('cyber-modal')?.classList.remove('hidden'); }; 
-window.closeCyberModal = () => document.getElementById('cyber-modal')?.classList.add('hidden'); 
+window.openCyberModal = () => { if (!isSuperAdmin()) { alert('개발자 전용!'); return; } document.getElementById('cyber-modal').classList.remove('hidden'); }; 
+window.closeCyberModal = () => document.getElementById('cyber-modal').classList.add('hidden'); 
 
 window.saveCyberTaskVideo = async () => { 
     if (!isSuperAdmin()) return; 
     const title = document.getElementById('cyber-task-title').value; 
     const description = document.getElementById('cyber-task-desc').value; 
     const files = document.getElementById('cyber-media-files').files; 
-    if (!title) return alert('제목을 입력해 주세요'); 
+    if (!title) return alert('제목'); 
     if (files.length === 0) return alert('사진 또는 동영상을 선택해 주세요'); 
 
     const statusText = document.getElementById('upload-status'); 
-    if (statusText) statusText.innerText = `⏳ 파일 처리 중...`; 
+    statusText.innerText = `⏳ 파일 처리 중...`; 
     try { 
         let mediaItems = []; 
         const uploadedMedia = await uploadMediaSmart(files[0]); 
@@ -1682,7 +1666,7 @@ window.saveCyberTaskVideo = async () => {
         await addDoc(collection(db, "cyber_tasks"), { title, description, mediaItems, date: new Date().toLocaleString('ko-KR') }); 
         alert('추가 완료!'); 
         closeCyberModal(); loadCyberTasks(); switchTab('cyber'); 
-    } catch (e) { alert(e.message); if (statusText) statusText.innerText = '❌ 업로드 실패'; } 
+    } catch (e) { alert(e.message); statusText.innerText = '❌ 업로드 실패'; } 
 }; 
 
 window.deleteCyberTask = async (id) => { 
