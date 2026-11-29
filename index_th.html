@@ -74,40 +74,6 @@
         }
     })();
 </script>
-   <div class="flex items-center space-x-2 bg-slate-900/80 p-2 rounded-xl border border-slate-700">
-    <span class="text-xs text-slate-300 font-bold">🌍 ภาษา / Lang:</span>
-    <select id="language-selector" onchange="changeWebsiteLanguage(this.value)" class="bg-slate-800 text-slate-200 text-xs px-2.5 py-1.5 rounded-lg border border-slate-600 focus:outline-none focus:border-emerald-500">
-        <option value="la">ລາວ (Lao)</option>
-        <option value="th">ไทย (Thai)</option>
-        <option value="vn">Tiếng Việt</option>
-        <option value="en">English</option>
-        <option value="ch">中文 (Chinese)</option>
-        <option value="kr">한국어 (Korean)</option>
-    </select>
-</div>
-
-<script>
-    function changeLanguage(lang) {
-        // ບັນທຶກພາສາທີ່ເລືອກລົງໃນ LocalStorage ໄວ້ຈື່ຄ່າ
-        localStorage.setItem('selected_lang', lang);
-        // ປ່ຽນເສັ້ນທາງໄປຫາໄຟລ໌ HTML ຂອງພາສານັ້ນໆທັນທີ
-        window.location.href = `index_${lang}.html`;
-    }
-
-    // ຕັ້ງຄ່າ Option ໃຫ້ตรงกับໜ້າປະຈຸບັນອັດຕະໂນມັດ (ຖ້າຕ້ອງການ)
-    window.addEventListener('DOMContentLoaded', () => {
-        const path = window.location.pathname;
-        const select = document.querySelector('select');
-        if (select) {
-            if (path.includes('_lo.html')) select.value = 'lo';
-            else if (path.includes('_th.html')) select.value = 'th';
-            else if (path.includes('_vn.html')) select.value = 'vn';
-            else if (path.includes('_ch.html')) select.value = 'ch';
-            else if (path.includes('_kr.html')) select.value = 'kr';
-            else if (path.includes('_en.html') || path.endsWith('index.html')) select.value = 'en';
-        }
-    });
-</script>
 </head> 
 
 <body class="text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white relative overflow-x-hidden font-['Prompt']"> 
@@ -126,6 +92,18 @@
                         <p class="text-xs text-emerald-300">Defense Unit News & Hygiene Tracking</p> 
                     </div> 
                 </div> 
+
+                <div class="flex items-center space-x-2 bg-slate-900/80 p-1.5 rounded-xl border border-slate-700 lg:ml-4">
+                    <span class="text-xs text-slate-300 font-bold">🌍</span>
+                    <select id="language-selector" onchange="changeLanguage(this.value)" class="bg-slate-800 text-slate-200 text-xs px-2 py-1 rounded-lg border border-slate-600 focus:outline-none focus:border-emerald-500">
+                        <option value="la">ລາວ (Lao)</option>
+                        <option value="th">ไทย (Thai)</option>
+                        <option value="vn">Tiếng Việt</option>
+                        <option value="en">English</option>
+                        <option value="ch">中文 (Chinese)</option>
+                        <option value="kr">한국어 (Korean)</option>
+                    </select>
+                </div>
             </div> 
 
             <div class="flex items-center space-x-3 w-full sm:w-auto justify-center"> 
@@ -272,7 +250,7 @@
         <section class="lg:col-span-3 space-y-4"> 
              
             <!-- SECTION 1: News Feed --> 
-            <div id="section-news" class="space-y-4 animate-fade-in">
+            <div id="section-news" class="space-y-4 hidden animate-fade-in">
                 <div class="bg-gradient-to-r from-emerald-950/85 to-slate-800/85 p-5 rounded-2xl border border-emerald-800/50 shadow-xl flex justify-between items-center"> 
                     <div> 
                         <h2 class="text-lg font-bold text-emerald-400">📊 บทสรุปข่าวสาร และ ประกาศ</h2> 
@@ -315,14 +293,9 @@
 
                             <!-- ตัวเลือกวัน/สัปดาห์/เดือน/ปี ตามโหมด -->
                             <div id="summary-filter-controls" class="flex items-center space-x-2">
-                                <!-- เลือกสัปดาห์ -->
                                 <input type="week" id="summary-week-picker" onchange="filterScoreSummaryByPeriod()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs px-2.5 py-1.5 rounded-xl focus:outline-none focus:border-amber-500 font-bold">
-                                
-                                <!-- เลือกเดือนย้อนหลัง -->
-                                <input type="month" id="summary-month-picker" onchange="filterScoreSummaryByPeriod()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs px-2.5 py-1.5 rounded-xl focus:outline-none focus:border-amber-500 font-bold">
-                                
-                                <!-- เลือกปีย้อนหลัง -->
-                                <select id="summary-year-picker" onchange="filterScoreSummaryByPeriod()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs px-2.5 py-1.5 rounded-xl focus:outline-none focus:border-amber-500 font-bold">
+                                <input type="month" id="summary-month-picker" onchange="filterScoreSummaryByPeriod()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs px-2.5 py-1.5 rounded-xl focus:outline-none focus:border-amber-500 font-bold hidden">
+                                <select id="summary-year-picker" onchange="filterScoreSummaryByPeriod()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs px-2.5 py-1.5 rounded-xl focus:outline-none focus:border-amber-500 font-bold hidden">
                                     <option value="2025">ปี 2025</option>
                                     <option value="2026">ปี 2026</option>
                                     <option value="2027">ปี 2027</option>
@@ -405,13 +378,13 @@
                 </div> 
             </div> 
 
-       <!-- SECTION 5: Member Report Form --> 
+            <!-- SECTION 5: Member Report Form --> 
             <div id="section-member" class="space-y-4 hidden animate-fade-in"> 
                 <div class="bg-slate-800/85 backdrop-blur p-6 rounded-2xl border border-slate-700 shadow-xl space-y-4"> 
                     <h2 class="text-xl font-bold text-emerald-400">👤 ฟอร์มสมาชิก: รายงานผลการทำความสะอาด & ยืนยันตัวตน</h2> 
                     <div class="bg-amber-950/50 border border-amber-600/50 p-3 rounded-xl text-xs text-amber-300 space-y-1"> 
-                        <p>⚠️ <b>กฎเกณฑ์การส่ง:</b> แต่ละห้องพักส่งได้ <b>1 ครั้ง ต่อ 1 สัปดาห์ (เฉพาะวันอาทิตย์, เวลา 16:00 - 19:00 น.) เท่านั้น!</b></p> 
-                        <p>📹 <b>กฎเกณฑ์วิดีโอใหม่:</b> ต้อง **เปิดกล้องถ่ายสด (Live Camera Capture)** เท่านั้น! **ห้ามเลือกจาก Gallery หรือ ไฟล์ในเครื่อง** และ ความยาววิดีโอ **ต้องไม่เกิน 1 นาที (60 วินาที)**</p> 
+                        <p>⚠️ <b>กฎเกณฑ์การส่ง:</b> แต่ละห้องพักส่งได้ <b>1 ครั้ง ต่อ 1 สัปดาห์ (ส่งได้ทุกวัน ทุกเวลา)</b> หากต้องการส่งซ้ำในสัปดาห์เดียวกัน ต้องขอสิทธิ์จาก Admin อนุญาตก่อน!</p> 
+                        <p>📹 <b>กฎเกณฑ์วิดีโอ:</b> ต้อง <b>เปิดกล้องถ่ายสด (Live Camera Capture)</b> เท่านั้น และความยาววิดีโอ <b>ต้องไม่เกิน 1 นาที (60 วินาที)</b></p> 
                     </div> 
                      
                     <div class="space-y-3 pt-2"> 
@@ -431,14 +404,14 @@
                         </div> 
                         <div> 
                             <label class="block text-xs text-emerald-300 mb-1 font-semibold">📹 ถ่ายวิดีโอสดผ่านกล้อง (ความยาวสูงสุด 1 นาที):</label> 
-                            <input type="file" accept="video/*" capture="environment">
+                            <input type="file" id="member-media-files" accept="video/*" capture="environment" class="w-full bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-xs text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer">
                             <p id="member-upload-status" class="text-[11px] text-amber-400 mt-1">⚠️ ระบบจะตรวจสอบความยาววิดีโอต้องไม่เกิน 60 วินาที และจะอัปโหลดขึ้น Google Drive โดยอัตโนมัติ</p> 
                         </div> 
                     </div> 
 
                     <div class="pt-3"> 
                         <button onclick="submitMemberReport()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-3 px-4 rounded-xl transition text-sm shadow-lg"> 
-                            🚀 ส่งรายงานรับคะแนน (วันอาทิตย์ 16:00 - 19:00 น.) 
+                            🚀 ส่งรายงานรับคะแนน (1 ครั้ง / สัปดาห์) 
                         </button> 
                     </div> 
                 </div> 
@@ -450,6 +423,7 @@
                     </div> 
                 </div> 
             </div> 
+
             <!-- SECTION: Snake Game --> 
             <div id="section-snake-game" class="space-y-3 hidden animate-fade-in"> 
                 <div class="bg-gradient-to-r from-emerald-950/90 via-slate-800/90 to-emerald-950/90 p-3.5 rounded-2xl border border-emerald-500/40 shadow-xl flex justify-between items-center"> 
@@ -568,8 +542,8 @@
                         <li><b>การส่งรายงานความสะอาด:</b>  
                             <ul class="list-disc list-inside pl-5 mt-1 space-y-1 text-slate-300"> 
                                 <li>ไปที่เมนู <b>"รายงานความสะอาด (สมาชิก)"</b></li> 
-                                <li>ส่งได้เฉพาะ <b>วันอาทิตย์, เวลา 16:00 - 19:00 น.</b> เท่านั้น (1 สัปดาห์ / 1 ครั้ง)</li> 
-                                <li><b>กฎเกณฑ์วิดีโอใหม่:</b> ต้อง <b>เปิดกล้องถ่ายสด (Live Camera Capture)</b> เท่านั้น! <b>ห้ามเลือกจาก Gallery หรือ ไฟล์ในเครื่อง</b> และ ความยาววิดีโอ <b>ต้องไม่เกิน 1 นาที (60 วินาที)</b></li> 
+                                <li>ส่งได้ <b>1 ครั้ง ต่อ 1 สัปดาห์ (ส่งได้ทุกวัน ทุกเวลา)</b> หากต้องการส่งซ้ำในสัปดาห์เดียวกัน ต้องขอสิทธิ์จาก Admin ก่อน</li> 
+                                <li><b>กฎเกณฑ์วิดีโอ:</b> ต้อง <b>เปิดกล้องถ่ายสด (Live Camera Capture)</b> เท่านั้น และ ความยาววิดีโอ <b>ต้องไม่เกิน 1 นาที (60 วินาที)</b></li> 
                             </ul> 
                         </li> 
                         <li><b>การแสดงความคิดเห็น:</b> สามารถไปที่เมนู <b>"แสดงความคิดเห็น"</b> เพื่อส่งข้อเสนอแนะ ซึ่งจะถูกส่งตรงถึงห้องแชท Admin ทั้ง 4 คนทันที</li> 
@@ -583,7 +557,7 @@
                         <li><b>การตรวจสอบอุปกรณ์:</b> Admin รอง 1 สามารถเข้าสู่ระบบพร้อมกันได้สูงสุด 2 เครื่อง ส่วน Admin รอง 2 และ 3 เข้าสู่ระบบได้ 1 เครื่องต่อ 1 ไอดี</li> 
                         <li><b>หน้าที่หลัก:</b>  
                             <ul class="list-disc list-inside pl-5 mt-1 space-y-1 text-slate-300"> 
-                                <li>ตรวจสอบ และ <b>อนุมัติรายงาน</b> ที่สมาชิกส่งเข้ามา</li> 
+                                <li>ตรวจสอบ และ <b>อนุมัติรายงาน</b> ที่สมาชิกส่งเข้ามา หรือ กด <b>อนุญาตส่งใหม่</b> เมื่อสมาชิกขอสิทธิ์</li> 
                                 <li>เข้าใช้งาน <b>ห้องแชทคุยงาน Admin</b> เพื่อสนทนา และ ติดตามความคิดเห็นจากสมาชิก</li> 
                             </ul> 
                         </li> 
@@ -777,12 +751,20 @@
             </div> 
         </div> 
     </div> 
-<!-- โหลดไฟล์แปลภาษาตามปกติ -->
-<script src="translations2.js"></script>
-<!-- ເຊື່ອມຕໍ່ໄຟລ໌ແປພາສາສ່ວນກາງ -->
-<script src="common.js"></script>
-<!-- โหลด app_vn.js เป็น type="module" เพื่อให้รองรับคำสั่ง initializeApp และ import ภายในตัว -->
-<script type="module" src="app_th.js"></script>
+
+    <script>
+        function changeLanguage(lang) {
+            localStorage.setItem('selected_lang', lang);
+            window.location.href = `index_${lang}.html`;
+        }
+    </script>
+
+    <!-- โหลดไฟล์แปลภาษาตามปกติ -->
+    <script src="translations2.js"></script>
+    <!-- เชื่อมต่อไฟล์แปลภาษาส่วนกลาง -->
+    <script src="common.js"></script>
+    <!-- โหลด app_th.js เป็น type="module" -->
+    <script type="module" src="app_th.js"></script>
 
 </body> 
 </html>
