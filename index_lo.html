@@ -178,18 +178,18 @@
                     <li><button onclick="switchTab('cyber')" id="tab-cyber-btn" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-700/60 transition duration-200 flex items-center space-x-2"><span>🧹</span> <span data-i18n="menu_cyber">ຕິດຕາມການອະນາໄມ</span></button></li>
                     <li><button onclick="switchTab('member')" id="tab-member-btn" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-700/60 transition duration-200 flex items-center space-x-2 text-emerald-400"><span>👤</span> <span data-i18n="menu_member">ລາຍງານອະນາໄມ (ສະມາຊິກ)</span></button></li>
                     <li><button onclick="switchTab('user-feedback')" id="tab-user-feedback-btn" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-700/60 transition duration-200 flex items-center space-x-2 text-pink-400"><span>💬</span> <span data-i18n="menu_feedback">ປະກອບຄຳຄິດຄຳເຫັນ</span></button></li>
-
-                    <!-- ປຸ່ມທາງລັດເຂົ້າສູ່ມຸມເກມ 15 ດ່ານ -->
-                    <a href="game.html" class="flex items-center justify-between bg-slate-900 border border-slate-800 hover:border-amber-500/50 p-4 rounded-2xl shadow-lg transition-all group my-4">
-                        <div class="flex items-center gap-3">
-                            <span class="text-2xl p-2 bg-amber-500/10 rounded-xl group-hover:scale-110 transition-transform">🎮</span>
-                            <div class="text-left">
-                                <h3 class="text-sm font-bold text-white group-hover:text-amber-400 transition-colors" data-i18n="menu_game">ມຸມເກມຜ່ອນຄາຍ (15 ດ່ານ)</h3>
-                                <p class="text-[11px] text-slate-400" data-i18n="game_desc">ຫຼິ້ນເກມງູ, ຈັບຄູ່ ແລະ ຕີຕຸ່ນ ຂັ້ນເວລາລະຫວ່າງລໍຖ້າ</p>
+                    <li>
+                        <a href="game.html" class="flex items-center justify-between bg-slate-900 border border-slate-800 hover:border-amber-500/50 p-3.5 rounded-2xl shadow-lg transition-all group my-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-xl p-2 bg-amber-500/10 rounded-xl group-hover:scale-110 transition-transform">🎮</span>
+                                <div class="text-left">
+                                    <h3 class="text-xs font-bold text-white group-hover:text-amber-400 transition-colors" data-i18n="menu_game">ມຸມເກມຜ່ອນຄາຍ (15 ດ່ານ)</h3>
+                                    <p class="text-[10px] text-slate-400" data-i18n="game_desc">ຫຼິ້ນເກມງູ, ຈັບຄູ່ ແລະ ຕີຕຸ່ນ ຂັ້ນເວລາລະຫວ່າງລໍຖ້າ</p>
+                                </div>
                             </div>
-                        </div>
-                        <span class="text-amber-400 font-bold text-xs bg-slate-800 px-3 py-2 rounded-xl group-hover:bg-amber-500 group-hover:text-slate-950 transition-all" data-i18n="play_now">ເຂົ້າຫຼິ້ນ ➔</span>
-                    </a>
+                            <span class="text-amber-400 font-bold text-[11px] bg-slate-800 px-2.5 py-1.5 rounded-xl group-hover:bg-amber-500 group-hover:text-slate-950 transition-all" data-i18n="play_now">ເຂົ້າຫຼິ້ນ ➔</span>
+                        </a>
+                    </li>
 
                     <li id="tab-admin-chat-li" class="hidden pt-2 border-t border-slate-700">
                         <button onclick="switchTab('admin-chat')" id="tab-admin-chat-btn" class="w-full text-left px-3.5 py-3 rounded-xl transition duration-200 flex items-center space-x-2 text-sky-300 font-bold bg-sky-600/30 border border-sky-500/60 shadow-lg">
@@ -647,7 +647,7 @@
 
                 <div id="sub-admin-fields" class="hidden space-y-2.5 pt-2 text-left bg-emerald-950/40 p-3 rounded-xl border border-emerald-500/30">
                     <label class="block text-[11px] text-emerald-300 mb-1">ປ້ອນລະຫັດຜ່ານ / ໄອດີພໍ (PIN Code) ຂອງ Admin:</label>
-                    <input type="password" id="sub-admin-pin" placeholder="ປ້ອນລະຫັດ 4-6 ຕົວເລກ..." class="w-full bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-center text-sm font-bold tracking-widest text-amber-400 focus:outline-none focus:border-emerald-500">
+                    <input type="password" id="sub-admin-pin" placeholder="ປ້ອນລະຫັດ 4 ຕົວເລກ..." class="w-full bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-center text-sm font-bold tracking-widest text-amber-400 focus:outline-none focus:border-emerald-500">
                     <p id="sub-admin-hint" class="text-[10px] text-slate-400 italic text-center mt-1">* Admin ເຂົ້າໄດ້ທັງຄອມ ແລະ ມືຖື</p>
                 </div>
             </div>
@@ -771,6 +771,6 @@
 
     <script src="translations2.js"></script>
     <script src="common.js"></script>
-    <script type="module" src="app.js"></script>
+    <script type="module" src="app_la.js"></script>
 </body>
 </html>
