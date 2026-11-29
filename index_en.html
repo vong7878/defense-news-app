@@ -1,3 +1,4 @@
+
 <!DOCTYPE html> 
 <html lang="en" class="scroll-smooth"> 
 <head> 
@@ -73,7 +74,7 @@
 </script>
   <div class="flex items-center space-x-2 bg-slate-900/80 p-2 rounded-xl border border-slate-700">
     <span class="text-xs text-slate-300 font-bold">🌍 Language / Lang:</span>
-    <select id="language-selector" onchange="changeWebsiteLanguage(this.value)" class="bg-slate-800 text-slate-200 text-xs px-2.5 py-1.5 rounded-lg border border-slate-600 focus:outline-none focus:border-emerald-500">
+    <select id="language-selector" onchange="changeLanguage(this.value)" class="bg-slate-800 text-slate-200 text-xs px-2.5 py-1.5 rounded-lg border border-slate-600 focus:outline-none focus:border-emerald-500">
         <option value="la">ລາວ (Lao)</option>
         <option value="th">ไทย (Thai)</option>
         <option value="vn">Tiếng Việt</option>
@@ -85,13 +86,10 @@
 
 <script>
     function changeLanguage(lang) {
-        // ບັນທຶກພາສາທີ່ເລືອກລົງໃນ LocalStorage ໄວ້ຈື່ຄ່າ
         localStorage.setItem('selected_lang', lang);
-        // ປ່ຽນເສັ້ນທາງໄປຫາໄຟລ໌ HTML ຂອງພາສານັ້ນໆທັນທີ
         window.location.href = `index_${lang}.html`;
     }
 
-    // ຕັ້ງຄ່າ Option ໃຫ້ตรงกับໜ້າປະຈຸບັນອັດຕະໂນມັດ (ຖ້າຕ້ອງການ)
     window.addEventListener('DOMContentLoaded', () => {
         const path = window.location.pathname;
         const select = document.querySelector('select');
@@ -227,7 +225,6 @@
                         <span id="visitor-total" class="font-bold text-amber-400 text-sm">0</span> 
                     </div> 
                 </div> 
-
             </div> 
 
             <div id="admin-panel-box" class="hidden bg-emerald-950/85 backdrop-blur p-4 rounded-2xl border border-emerald-600/50 shadow-xl animate-fade-in"> 
@@ -291,9 +288,7 @@
                 </div> 
             </div> 
 
-
-
-              <!-- SECTION 2: Score Summary Dashboard -->
+            <!-- SECTION 2: Score Summary Dashboard -->
             <div id="section-score-summary" class="space-y-6 animate-fade-in">
                 <div class="bg-gradient-to-r from-amber-950/90 via-slate-800/90 to-emerald-950/90 p-6 rounded-2xl border border-amber-500/40 shadow-2xl space-y-4">
                     <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
@@ -305,14 +300,12 @@
                         </div>
                         
                         <div class="flex flex-wrap items-center gap-2">
-                            <!-- Mode selection buttons -->
                             <div class="flex bg-slate-900/80 p-1 rounded-xl border border-slate-700 text-xs font-semibold">
                                 <button onclick="switchSummaryPeriod('weekly')" id="btn-period-weekly" class="px-3 py-1.5 rounded-lg transition bg-amber-500 text-slate-950 font-bold shadow">📅 Weekly</button>
                                 <button onclick="switchSummaryPeriod('monthly')" id="btn-period-monthly" class="px-3 py-1.5 rounded-lg transition text-slate-300 hover:text-white">📆 Monthly</button>
                                 <button onclick="switchSummaryPeriod('yearly')" id="btn-period-yearly" class="px-3 py-1.5 rounded-lg transition text-slate-300 hover:text-white">🗓️ Yearly</button>
                             </div>
 
-                            <!-- Filter pickers -->
                             <div id="summary-filter-controls" class="flex items-center space-x-2">
                                 <input type="week" id="summary-week-picker" onchange="filterScoreSummaryByPeriod()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs px-2.5 py-1.5 rounded-xl focus:outline-none focus:border-amber-500 font-bold">
                                 <input type="month" id="summary-month-picker" onchange="filterScoreSummaryByPeriod()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs px-2.5 py-1.5 rounded-xl focus:outline-none focus:border-amber-500 font-bold">
@@ -335,7 +328,6 @@
                     </div>
                 </div>
 
-                <!-- Statistics Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="bg-slate-800/85 p-5 rounded-2xl border border-amber-500/30 shadow-lg flex items-center space-x-4">
                         <div class="p-3 bg-amber-500/20 text-amber-400 rounded-xl text-2xl font-bold">🥇</div>
@@ -360,7 +352,6 @@
                     </div>
                 </div>
 
-                <!-- Chart / Progress Bars -->
                 <div class="bg-slate-800/85 backdrop-blur p-6 rounded-2xl border border-slate-700 shadow-xl space-y-4">
                     <h3 id="summary-chart-title" class="font-bold text-emerald-400 text-lg border-b border-slate-700 pb-3 flex items-center space-x-2">
                         <span>📈</span> <span>Score Summary Chart</span>
@@ -370,6 +361,7 @@
                     </div>
                 </div>
             </div>
+
             <!-- SECTION 3: Scoreboard Full Grid View --> 
             <div id="section-scoreboard" class="space-y-4 hidden animate-fade-in"> 
                 <div class="bg-gradient-to-r from-amber-950/85 to-slate-800/85 p-6 rounded-2xl border border-amber-600/50 shadow-xl space-y-2"> 
@@ -403,8 +395,8 @@
                 <div class="bg-slate-800/85 backdrop-blur p-6 rounded-2xl border border-slate-700 shadow-xl space-y-4"> 
                     <h2 class="text-xl font-bold text-emerald-400">👤 Member Form: Hygiene Report & Identity Verification</h2> 
                     <div class="bg-amber-950/50 border border-amber-600/50 p-3 rounded-xl text-xs text-amber-300 space-y-1"> 
-                        <p>⚠️ <b>Submission Rule:</b> Each room can submit only <b>1 time per week (Sundays only, from 16:00 - 19:00)!</b></p> 
-                        <p>📹 <b>Video Rule:</b> Must use **Live Camera Capture** only! **Do not select from gallery or local files**, and video length **must not exceed 1 minute (60 seconds)**.</p> 
+                        <p>⚠️ <b>Submission Rule:</b> Each room can submit <b>1 time per week (any day, any time)</b>. To submit again in the same week, you must <b>request permission from Admin first</b>.</p> 
+                        <p>📹 <b>Video Rule:</b> Must use <b>Live Camera Capture</b> only, and video length <b>must not exceed 1 minute (60 seconds)</b>.</p> 
                     </div> 
                      
                     <div class="space-y-3 pt-2"> 
@@ -424,14 +416,17 @@
                         </div> 
                         <div> 
                             <label class="block text-xs text-emerald-300 mb-1 font-semibold">📹 Record live video via camera (Max length 1 minute):</label> 
-                            <input type="file" accept="video/*" capture="environment">
+                            <input type="file" id="member-media-files" accept="video/*" capture="environment" class="w-full bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-xs text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer">
                             <p id="member-upload-status" class="text-[11px] text-amber-400 mt-1">⚠️ The system will verify that the video length does not exceed 60 seconds and will automatically upload it to Google Drive</p> 
                         </div> 
                     </div> 
 
-                    <div class="pt-3"> 
-                        <button onclick="submitMemberReport()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-3 px-4 rounded-xl transition text-sm shadow-lg"> 
-                            🚀 Submit Report to Earn Points (Sunday 16:00 - 19:00) 
+                    <div class="pt-3 flex flex-col sm:flex-row gap-2"> 
+                        <button onclick="submitMemberReport()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-3 px-4 rounded-xl transition text-sm shadow-lg"> 
+                            🚀 Submit Report (1x / Week, Any Day & Time) 
+                        </button> 
+                        <button type="button" onclick="requestResubmitPermission()" class="bg-amber-600 hover:bg-amber-500 text-white font-medium py-3 px-4 rounded-xl transition text-sm shadow-lg"> 
+                            🔑 Request Resubmit Permission 
                         </button> 
                     </div> 
                 </div> 
@@ -481,7 +476,6 @@
                     </div> 
                 </div> 
             </div> 
-
 
             <!-- SECTION 7: User Feedback --> 
             <div id="section-user-feedback" class="space-y-4 hidden animate-fade-in"> 
@@ -563,8 +557,8 @@
                         <li><b>Submitting Hygiene Reports:</b>  
                             <ul class="list-disc list-inside pl-5 mt-1 space-y-1 text-slate-300"> 
                                 <li>Go to the <b>"Hygiene Report (Member)"</b> menu.</li> 
-                                <li>Submissions are only allowed on <b>Sundays, from 16:00 - 19:00</b> (1 time per week).</li> 
-                                <li><b>Video Rule:</b> Must use <b>Live Camera Capture</b> only! <b>Do not select from gallery or local files</b>, and video length <b>must not exceed 1 minute (60 seconds)</b>.</li> 
+                                <li>Each room can submit <b>1 time per week (any day, any time)</b>. To submit again in the same week, request permission from Admin first.</li> 
+                                <li><b>Video Rule:</b> Must use <b>Live Camera Capture</b> only, and video length <b>must not exceed 1 minute (60 seconds)</b>.</li> 
                             </ul> 
                         </li> 
                         <li><b>Providing Feedback:</b> Go to the <b>"Feedback"</b> menu to send suggestions which will be sent directly to all 4 admin chats.</li> 
@@ -772,11 +766,9 @@
             </div> 
         </div> 
     </div> 
-<!-- โหลดไฟล์แปลภาษาตามปกติ -->
+
 <script src="translations2.js"></script>
-<!-- ເຊື່ອມຕໍ່ໄຟລ໌ແປພາສາສ່ວນກາງ -->
 <script src="common.js"></script>
-<!-- โหลด app_vn.js เป็น type="module" เพื่อให้รองรับคำสั่ง initializeApp และ import ภายในตัว -->
 <script type="module" src="app_en.js"></script>
 </body> 
 </html>
