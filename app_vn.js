@@ -2,8 +2,6 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getAuth, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js"; 
 import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, getDoc, setDoc, runTransaction, increment, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"; 
 
-
-
 const firebaseConfig = { 
     apiKey: "AIzaSyCiD4zPW-iNzSM6iMP8A4EmaxHInxB0Z9k", 
     authDomain: "defense-news-app-2143d.firebaseapp.com", 
@@ -44,8 +42,6 @@ function saveUserNotifications() {
     const key = currentRoomUser ? `user_notifications_${currentRoomUser}` : 'user_notifications_guest';
     localStorage.setItem(key, JSON.stringify(notifications));
 }
-
-
 
 let currentShareData = { title: '', text: '', url: '' }; 
 let chatUnsubscribe = null; 
@@ -140,10 +136,7 @@ window.toggleSidebarMobile = () => {
     sidebar.classList.toggle('hidden'); 
     
     if (!sidebar.classList.contains('hidden')) { 
-        // 📱 ເມື່ອເປີດ Sidebar: ຕັ້ງຄ່າ Sidebar ໃຫ້ແຜ່ເຕັມໜ້າຈໍ
         sidebar.classList.add('fixed', 'inset-0', 'z-50', 'bg-slate-900/95', 'p-6', 'overflow-y-auto'); 
-
-        // 🙈 ປິດ / ຊ່ອນ Header ອັດຕະໂນມັດ
         if (header) {
             header.classList.add('-translate-y-full', 'opacity-0');
             isHeaderHidden = true;
@@ -151,10 +144,7 @@ window.toggleSidebarMobile = () => {
             if (text) text.innerText = 'ເປີດ Header';
         }
     } else { 
-        // 📱 ເມື່ອປິດ Sidebar: ເອົາ Style ແຜ່ເຕັມໜ້າຈໍອອກ
         sidebar.classList.remove('fixed', 'inset-0', 'z-50', 'bg-slate-900/95', 'p-6', 'overflow-y-auto'); 
-
-        // 👁️ ເປີດ / ສະແດງ Header ຄືນອັດຕະໂນມັດ
         if (header) {
             header.classList.remove('-translate-y-full', 'opacity-0');
             isHeaderHidden = false;
@@ -166,7 +156,7 @@ window.toggleSidebarMobile = () => {
 
 function initFirefliesMovement() { 
     const fireflies = document.querySelectorAll('.interactive-firefly'); 
-    fireflies.forEach((ff, index) => { 
+    fireflies.forEach((ff) => { 
         let posX = Math.random() * window.innerWidth * 0.8; 
         let posY = Math.random() * window.innerHeight * 0.8; 
         let speedX = (Math.random() - 0.5) * 1.2; 
@@ -455,7 +445,6 @@ function initRealtimeListeners() {
             snapshot.docChanges().forEach((change) => { 
                 if (change.type === "added") { 
                     const newPostData = change.doc.data(); 
-                    // ສົ່ງແຈ້ງເຕືອນຂ່າວ/ແຈ້ງການໃໝ່ລົງຟີດ
                     addNotification("📢Thông báo/Tin tức mới!", newPostData.title, change.doc.id); 
                 } 
             }); 
@@ -468,14 +457,11 @@ function initRealtimeListeners() {
         if (!isInitialLoad) { 
             snapshot.docChanges().forEach((change) => { 
                 const data = change.doc.data(); 
-                // ກວດສອບວ່າເປັນຫ້ອງຂອງ User ປັດຈຸບັນບໍ
                 if (currentRoomUser && data.room === currentRoomUser) { 
-                    // ກໍລະນີອະນຸມັດບົດລາຍງານ
                     if (data.approved && change.type === "modified") { 
                         addNotification("🎉 Báo cáo đã được phê duyệt!", `Báo cáo vệ sinh phòng của bạn (${data.room}) đã được phê duyệt!`); 
                         loadFullScoreSummary(); loadFullScoreboard(); 
                     } 
-                    // ກໍລະນີປັບຄະແນນພິເສດ (ບວກ/ລົບ)
                     else if (data.specialPoints !== undefined && change.type === "added") { 
                         const pts = data.specialPoints; 
                         const signText = pts > 0 ? `+${pts}` : `${pts}`; 
@@ -487,14 +473,25 @@ function initRealtimeListeners() {
         } 
     }); 
 
-    // 🔒 3. ຂໍ້ຄວາມແຊັດ Admin / User Feedback (ແຈ້ງເຕືອນສະເພາະ Admin ເທົ່ານັ້ນ, ບໍ່ແຈ້ງຫາ User)
+    // 🔓 3. ແຈ້ງເຕືອນເມື່ອ Admin ອະນຸມັດສິດສົ່ງບົດລາຍງານໃໝ່ໃຫ້ຫ້ອງ
+    onSnapshot(collection(db, "resubmit_permissions"), (snapshot) => {
+        if (!isInitialLoad) {
+            snapshot.docChanges().forEach((change) => {
+                const data = change.doc.data();
+                if (currentRoomUser && data.room === currentRoomUser && data.allowed === true && (change.type === "added" || change.type === "modified")) {
+                    addNotification("🔓 Đã được cấp quyền gửi lại!", `Admin đã mở quyền gửi lại báo cáo cho Phòng ${data.room} (${data.weekTag}).`);
+                }
+            });
+        }
+    });
+
+    // 🔒 4. ຂໍ້ຄວາມແຊັດ Admin / User Feedback
     const chatQuery = query(collection(db, "admin_chats"), orderBy("timestamp", "desc")); 
     globalFeedbackUnsubscribe = onSnapshot(chatQuery, (snapshot) => { 
         if (!isInitialLoad) { 
             snapshot.docChanges().forEach((change) => { 
                 if (change.type === "added") { 
                     const msgData = change.doc.data(); 
-                    // ສະເພາະ Admin ເທົ່ານັ້ນທີ່ຈະເຫັນແຈ້ງເຕືອນແຊັດນີ້
                     if (userRole === 'admin' && msgData.sender !== currentRoomUser) { 
                         addNotification("💬 Tin nhắn nhóm Admin", `${msgData.sender}: ${msgData.text}`); 
                     } 
@@ -506,7 +503,7 @@ function initRealtimeListeners() {
 }
 
 async function verifySubAdminSession() { 
-    if (userRole === 'admin' && currentRoomUser && currentRoomUser.startsWith('Admin ຮອງ')) { 
+    if (userRole === 'admin' && currentRoomUser && (currentRoomUser.startsWith('Admin Phó') || currentRoomUser.startsWith('Admin ຮອງ'))) { 
         try { 
             const adminKey = currentRoomUser.includes('1') ? 'SUB_ADMIN_1' : currentRoomUser.includes('2') ? 'SUB_ADMIN_2' : 'SUB_ADMIN_3'; 
             const docRef = doc(db, "admin_sessions", adminKey); 
@@ -540,8 +537,6 @@ function updateLiveClock() {
     const now = new Date(); 
     clockElement.innerText = now.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); 
 } 
-
-
 
 function checkRoomAuthUI() { 
     loadUserNotifications();
@@ -586,17 +581,6 @@ function checkRoomAuthUI() {
         if(superAdminSpecialPoints) superAdminSpecialPoints.classList.add('hidden'); 
     } 
 }
-const roomDisplays = ['member-room-display', 'feedback-room-display'];
-    roomDisplays.forEach(id => {
-        const el = document.getElementById(id);
-        // ກວດສອບຄວາມປອດໄພ ປ້ອງກັນ Error is not defined
-        const activeUser = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : '';
-        
-        if (el && activeUser) {
-            const roomNum = String(activeUser).replace(/[^0-9]/g, '');
-            el.value = roomNum ? `${t('room')} ${roomNum}` : activeUser;
-        }
-    });
 
 // 1. ຟັງຊັນຄົ້ນຫາຂ່າວ
 window.searchNews = function searchNews() {
@@ -740,7 +724,6 @@ window.switchTab = (tab) => {
     const newsCategoriesBox = document.getElementById('news-categories-box');
     const fireflyLayer = document.getElementById('firefly-layer'); 
      
-    // ຊ່ອນທຸກ Section ຖ້າມີຕົວຕົນ
     if (newsSec) newsSec.classList.add('hidden'); 
     if (scoreSummarySec) scoreSummarySec.classList.add('hidden'); 
     if (scoreboardSec) scoreboardSec.classList.add('hidden'); 
@@ -753,7 +736,6 @@ window.switchTab = (tab) => {
     if (tab === 'snake-game') { if (fireflyLayer) fireflyLayer.classList.add('hidden'); } 
     else { if (fireflyLayer) fireflyLayer.classList.remove('hidden'); } 
 
-    // ສະແດງ Section ຕາມ Tab ທີ່ເລືອກ
     if (tab === 'news') { 
         if (newsSec) newsSec.classList.remove('hidden'); 
         if (newsCategoriesBox) newsCategoriesBox.classList.remove('hidden'); 
@@ -811,7 +793,7 @@ window.switchSummaryPeriod = (period) => {
 
 window.submitUserFeedback = async () => { 
     if (!currentRoomUser || currentRoomUser.includes('Admin') || currentRoomUser.includes('Người tạo')) { 
-        alert('ui lòng đăng nhập bằng ID phòng trước khi gửi bình luận!'); 
+        alert('Vui lòng đăng nhập bằng ID phòng trước khi gửi bình luận!'); 
         document.getElementById('room-login-modal').classList.remove('hidden'); return; 
     } 
     const commentText = document.getElementById('feedback-text-input').value.trim(); 
@@ -835,7 +817,6 @@ async function loadUserFeedbacks() {
         let html = ''; 
         snapshot.forEach(docSnap => { 
             const fb = docSnap.data(); 
-            // 🔒 ແຍກສະແດງປະຫວັດຄຳຄິດຄຳເຫັນສະເພາະຫ້ອງໃຜຫ້ອງມັນ (ຫຼື Admin)
             if (fb.room === currentRoomUser || userRole === 'admin') { 
                 html += ` 
                     <div class="bg-slate-900/60 p-4 rounded-xl border border-pink-500/30 space-y-2 animate-fade-in"> 
@@ -859,7 +840,6 @@ function listenAdminChat() {
         if (!container) return; 
         if (snapshot.empty) { container.innerHTML = `<div class="text-center py-12 text-slate-500">Chưa có tin nhắn trò chuyện.</div>`; return; } 
         
-        // 🛠️ ຟັງຊັນຊ່ວຍສະກັດເອົາສະເພາະ Email ມາທຽບກັນ (ປ້ອງກັນບັນຫາຄຳນຳໜ້າ/ພາສາຕ່າງກັນ)
         const getEmail = (str) => {
             if (!str) return '';
             const match = str.match(/[\w.-]+@[\w.-]+\.[a-zA-Z]{2,}/);
@@ -869,10 +849,8 @@ function listenAdminChat() {
         let html = ''; 
         snapshot.forEach((docSnap) => { 
             const msg = docSnap.data(); 
-            
-            // 🔍 ປຽບທຽບຜ່ານ Email ທີ່ສະກັດໄດ້ ເພື່ອໃຫ້ຖືກຕ້ອງແມ່ນຄົນດຽວກັນ
             const isMe = getEmail(msg.sender) === getEmail(currentRoomUser); 
-            const isFeedback = msg.sender.includes('Bình luận'); 
+            const isFeedback = msg.sender.includes('Bình luận') || msg.sender.includes('Yêu cầu cấp quyền'); 
             
             html += ` 
                 <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} animate-fade-in"> 
@@ -897,21 +875,17 @@ window.sendAdminMessage = async () => {
     } catch (err) { alert('lỗi: ' + err.message); } 
 }; 
 
-let selectedWeekHistory = null; // 👈 ຕົວແปรເກັບອາທິດທີ່ຜູ້ໃຊ້ເລືອກເບິ່ງຢ້ອນຫຼັງ
+let selectedWeekHistory = null;
 
-// 🔄 ຟັງຊັນປ່ຽນອາທິດຢ້ອນຫຼັງ
 window.changeHistoryWeek = (weekStr) => {
     selectedWeekHistory = weekStr;
     loadFullScoreSummary();
 };
 
-// 📊 ປັບປຸງຟັງຊັນໂຫຼດຄະແນນໃຫ້ຮອງຮັບການເລືອກອາທິດ
-// 🔄 ຟັງຊັນຮອງຮັບການປ່ຽນ ວັນທີ/ເດືອນ/ປີ ຈາກ Input/Select ໃນ UI
 window.filterScoreSummaryByPeriod = () => {
     loadFullScoreSummary();
 };
 
-// 📊 ປັບປຸງຟັງຊັນໂຫຼດຄະແນນໃຫ້ຮອງຮັບການເລືອກ ອາທິດ, ເດືອນ ແລະ ປີ ຢ້ອນຫຼັງ
 async function loadFullScoreSummary() { 
     const container = document.getElementById('summary-bars-container'); 
     if (!container) return; 
@@ -972,13 +946,16 @@ async function loadFullScoreSummary() {
             if (document.getElementById('summary-total-points')) document.getElementById('summary-total-points').innerText = `${totalPts} Điểm`; 
             if (document.getElementById('summary-approved-count')) document.getElementById('summary-approved-count').innerText = `${approvedReportsCount} Báo cáo`; 
 
-         const highestPoint = Math.max(...Object.values(scores), 1); 
+            const highestPoint = Math.max(...Object.values(scores), 1); 
             container.innerHTML = rooms.map(room => { 
                 const pts = scores[room] || 0; 
                 const percent = highestPoint > 0 ? Math.round((pts / highestPoint) * 100) : 0; 
                 return ` 
                     <div class="space-y-1 bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60 animate-fade-in"> 
-                        <span class="text-slate-200 font-bold">🏠 ${room}</span> <!-- 👈 ປ່ຽນມາເປັນສະແດງຕົວເລກຫ້ອງໂດຍກົງຢູ່ບ່ອນນີ້ -->
+                        <div class="flex justify-between items-center text-xs font-semibold">
+                            <span class="text-slate-200 font-bold">🏠 ${room}</span>
+                            <span class="text-emerald-400 font-bold">${pts} Điểm</span>
+                        </div>
                         <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden border border-slate-700"> 
                             <div class="bg-gradient-to-r from-emerald-500 to-amber-400 h-3 rounded-full transition-all duration-500" style="width: ${percent}%"></div> 
                         </div> 
@@ -987,11 +964,10 @@ async function loadFullScoreSummary() {
             }).join('');
 
         } else if (currentSummaryPeriod === 'monthly') { 
-            // 📅 ໂໝດເດືອນ (ຄົ້ນຫາເດືອນຢ້ອນຫຼັງໄດ້)
-            selectedFilterText = monthPicker ? monthPicker.value : ''; // ຕົວຢ່າງ: 2026-11
+            selectedFilterText = monthPicker ? monthPicker.value : '';
             const [selYear, selMonth] = selectedFilterText.split('-').map(Number);
 
-            if (topRoomLabel) topRoomLabel.innerText = `Phòng xếp hạng 1 (Thánɡ ${selectedFilterText})`; 
+            if (topRoomLabel) topRoomLabel.innerText = `Phòng xếp hạng 1 (Tháng ${selectedFilterText})`; 
             if (totalPtsLabel) totalPtsLabel.innerText = `Tổng điểm trong tháng`; 
             if (appCountLabel) appCountLabel.innerText = `Tất cả báo cáo trong tháng`; 
             if (chartTitle) chartTitle.innerHTML = `<span>📈</span> <span> Biểu đồ điểm theo từng phòng hàng tháng (${selectedFilterText})</span>`; 
@@ -1042,7 +1018,6 @@ async function loadFullScoreSummary() {
             }).join(''); 
 
         } else if (currentSummaryPeriod === 'yearly') {
-            // 🗓️ ໂໝດປີ (ຄົ້ນຫາປີຢ້ອນຫຼັງໄດ້)
             selectedFilterText = yearPicker ? yearPicker.value : String(now.getFullYear());
             const selYear = Number(selectedFilterText);
 
@@ -1103,132 +1078,68 @@ async function loadFullScoreSummary() {
     } 
 }
 
-// 辅助 Helper ຟັງຊັນສຳລັບດຶງ String ISO Week
 function getCurrentWeekInputString(d) {
-    const year = d.getFullYear();
-    const week = Math.ceil((((d - new Date(d.getFullYear(), 0, 1)) / 86400000) + new Date(d.getFullYear(), 0, 1).getDay() + 1) / 7);
-    return `${year}-W${String(week).padStart(2, '0')}`;
+    return getWeekNumber(d);
 }
 
- 
-
 function parseLaoDate(dateStr) { 
-
     try { 
-
         if (dateStr.includes('/')) { 
-
             const parts = dateStr.split(',')[0].split('/'); 
-
             if (parts.length === 3) { 
-
                 return new Date(parts[2], parts[1] - 1, parts[0]); 
-
             } 
-
         } 
-
     } catch (e) { } 
-
     return new Date(); 
-
 } 
-
- 
 
 async function loadFullScoreboard() { 
-
     const container = document.getElementById('full-scoreboard-container'); 
-
     if (!container) return; 
-
     try { 
-
         const querySnapshot = await getDocs(collection(db, "member_reports")); 
-
         let scores = {}; 
-
         const rooms = ["104", "105", "108", "109", "110", "111", "112", "113", "114"]; 
-
         rooms.forEach(room => { scores[room] = 0; }); 
-
         querySnapshot.forEach(docSnap => { 
-
             const data = docSnap.data(); 
-
             if (data.approved && data.room) {  
-
                 const ptsToAdd = (data.specialPoints !== undefined) ? data.specialPoints : 1; 
-
                 scores[data.room] = (scores[data.room] || 0) + ptsToAdd;  
-
                 if (scores[data.room] < 0) scores[data.room] = 0; 
-
             } 
-
         }); 
-
          
-
         container.innerHTML = rooms.map((room, index) => { 
-
             const pts = scores[room] || 0; 
-
             return ` 
-
                 <div class="bg-slate-800/85 backdrop-blur border border-amber-500/50 bg-amber-950/20 p-5 rounded-2xl shadow-xl flex items-center justify-between animate-fade-in"> 
-
                     <div class="flex items-center space-x-3"> 
-
                         <div class="bg-amber-500/20 text-amber-400 font-bold w-10 h-10 rounded-xl flex items-center justify-center text-base border border-amber-500/40"> 
-
                             #${index + 1} 
-
                         </div> 
-
                         <div> 
-
                             <h4 class="font-bold text-slate-100 text-base">${room}</h4> 
-
                             <p class="text-xs text-slate-400">Trạng thái: Sẵn sàng hoạt động</p> 
-
                         </div> 
-
                     </div> 
-
                     <div class="text-right"> 
-
                         <span class="text-2xl font-extrabold text-amber-400">${pts}</span> 
-
                         <span class="block text-[10px] text-slate-400 uppercase">Điểm tích lũy</span> 
-
                     </div> 
-
                 </div> 
-
             `; 
-
         }).join(''); 
-
     } catch (err) { container.innerHTML = `<div class="text-center py-12 text-red-400 col-span-full">Lỗi: ${err.message}</div>`; } 
-
 } 
-
- 
 
 function getDeviceType() { 
-
     const ua = navigator.userAgent; 
-
     if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) return "mobile"; 
-
     if (/Mobile|iP(hone|od)|Android|BlackBerry|IEMobile|Opera Mini/i.test(ua)) return "mobile"; 
-
     return "desktop"; 
-
 } 
-
- 
 
 async function trackVisitor() { 
     const today = new Date().toISOString().split('T')[0]; 
@@ -1240,11 +1151,9 @@ async function trackVisitor() {
             const todayRef = doc(db, "visitors", today); 
             const totalRef = doc(db, "visitors", "total_stats"); 
 
-            // 1. 🔍 ປະຕິບັດການ "ອ່ານ" ຂໍ້ມູນທັງໝົດໃຫ້ແລ້ວກ່ອນ (Reads first)
             const todayDoc = await transaction.get(todayRef); 
             const totalDoc = await transaction.get(totalRef); 
 
-            // 2. 📝 ຈາກນັ້ນຈຶ່ງປະຕິບັດການ "ຂຽນ/ອັບເດດ" ຂໍ້ມູນ (Writes later)
             if (!todayDoc.exists()) {
                 transaction.set(todayRef, { desktop: device === 'desktop' ? 1 : 0, mobile: device === 'mobile' ? 1 : 0, count: 1 }); 
             } else {
@@ -1262,564 +1171,429 @@ async function trackVisitor() {
     loadVisitorStats(); 
 }
 
- 
-
 async function loadVisitorStats() { 
-
     try { 
-
         const totalDoc = await getDoc(doc(db, "visitors", "total_stats")); 
-
         if (totalDoc.exists()) { 
-
             const data = totalDoc.data(); 
-
             document.getElementById('visitor-desktop').innerText = (data.desktop || 0).toLocaleString(); 
-
             document.getElementById('visitor-mobile').innerText = (data.mobile || 0).toLocaleString(); 
-
             document.getElementById('visitor-total').innerText = (data.count || 0).toLocaleString(); 
-
         } 
-
     } catch (e) { console.error(e); } 
-
 } 
-
 trackVisitor(); 
 
- 
-
 async function loadNews() { 
-
     try { 
-
         const q = query(collection(db, "news"), orderBy("date", "desc")); 
-
         const snapshot = await getDocs(q); 
-
         allNews = []; 
-
         snapshot.forEach(docSnap => allNews.push({ id: docSnap.id, ...docSnap.data() })); 
-
         document.getElementById('stat-total-news').innerText = allNews.length; 
-
         renderNews(allNews); 
-
     } catch (e) { console.error(e); } 
-
 } 
-
- 
 
 function renderNews(newsList) { 
-
     const container = document.getElementById('news-container'); 
-
     if (!container) return; 
-
     if (newsList.length === 0) { container.innerHTML = `<div class="text-center py-12 text-slate-500 bg-slate-800/85 rounded-2xl border border-slate-700">Không tìm thấy tin tức</div>`; return; } 
-
     container.innerHTML = newsList.map(item => { 
-
         const likes = item.likes || []; 
-
         const hasLiked = currentRoomUser && likes.includes(currentRoomUser); 
-
         return ` 
-
             <div id="post-${item.id}" class="bg-slate-800/85 backdrop-blur border border-slate-700/80 rounded-2xl p-5 space-y-3 shadow-xl animate-fade-in transition-all"> 
-
                 <div class="flex justify-between items-start"> 
-
                     <span class="text-xs px-3 py-1 rounded-full font-medium ${item.category === 'notice' ? 'bg-red-950 text-red-300 border border-red-800' : 'bg-emerald-950 text-emerald-300 border border-emerald-800'}"> 
-
                         ${item.category === 'notice' ? '📢 Thông báo khẩn' : '🎖️ Nhiệm vụ / Hoạt động'} 
-
                     </span> 
-
                     <span class="text-xs text-slate-400">${item.date || ''}</span> 
-
                 </div> 
-
                 <h3 class="text-lg font-bold text-emerald-300">${item.title}</h3> 
-
                 <p class="text-sm text-slate-300 whitespace-pre-line leading-relaxed">${item.content}</p> 
-
                  
-
                 <div class="flex flex-wrap justify-between items-center pt-3 border-t border-slate-700/60 gap-2"> 
-
                     <div class="flex items-center space-x-2"> 
-
                         <button onclick="toggleLike('${item.id}')" class="text-xs px-3.5 py-1.5 rounded-xl border transition flex items-center space-x-1.5 ${hasLiked ? 'bg-pink-600/30 text-pink-400 border-pink-500/50' : 'bg-slate-900/60 text-slate-300 border-slate-700'}"> 
-
-                            <span>${hasLiked ? '❤️' : '🤍'}</span> <span>${hasLiked ? 'Dã Thích' : 'Thích'} (${likes.length})</span> 
-
+                            <span>${hasLiked ? '❤️' : '🤍'}</span> <span>${hasLiked ? 'Đã Thích' : 'Thích'} (${likes.length})</span> 
                         </button> 
-
                         <button onclick="handleShare('${item.id}', '${item.title.replace(/'/g, "\\'")}', '${item.content.replace(/'/g, "\\'").replace(/\n/g, ' ').substring(0, 100)}...')" class="text-xs bg-emerald-900/60 text-emerald-300 px-3.5 py-1.5 rounded-xl border border-emerald-700/60 transition flex items-center space-x-1"><span>🔗</span> <span>Chia sẻ</span></button> 
-
                     </div> 
-
                     ${userRole === 'admin' && isSuperAdmin() ? ` 
-
                         <div class="flex space-x-2"> 
-
                             <button onclick="openEditNewsModal('${item.id}', '${item.title.replace(/'/g, "\\'")}', '${item.category}', '${item.content.replace(/'/g, "\\'").replace(/\n/g, '\\n')}')" class="text-xs bg-amber-600 px-3 py-1.5 rounded-lg text-white">Sửa</button> 
-
                             <button onclick="deleteNewsItem('${item.id}')" class="text-xs bg-red-950 px-3 py-1.5 rounded-lg text-red-300">Xóa</button> 
-
                         </div> 
-
                     ` : ''} 
-
                 </div> 
-
             </div> 
-
         `; 
-
     }).join(''); 
-
 } 
 
- 
-
 window.toggleLike = async (newsId) => { 
-
     if (!currentRoomUser) { alert('Vui lòng chọn phòng trước!'); document.getElementById('room-login-modal').classList.remove('hidden'); return; } 
-
     const newsRef = doc(db, "news", newsId); 
-
     try { 
-
         await runTransaction(db, async (transaction) => { 
-
             const docSnap = await transaction.get(newsRef); 
-
             if (!docSnap.exists()) throw "Không tìm thấy tin tức!"; 
-
             let likes = docSnap.data().likes || []; 
-
             if (likes.includes(currentRoomUser)) likes = likes.filter(r => r !== currentRoomUser); 
-
             else likes.push(currentRoomUser); 
-
             transaction.update(newsRef, { likes: likes }); 
-
         }); 
-
         loadNews(); 
-
     } catch (e) { alert('Lỗi: ' + e); } 
-
 }; 
-
- 
 
 window.handleShare = (id, title, text) => { 
     const baseUrl = window.location.origin + window.location.pathname; 
     currentShareData = { title, text, url: `${baseUrl}#post-${id}` }; 
-    
     const titleElem = document.getElementById('share-modal-title');
-    if (titleElem) {
-        titleElem.innerText = title; 
-    }
-    
+    if (titleElem) titleElem.innerText = title; 
     const shareModal = document.getElementById('share-modal');
-    if (shareModal) {
-        shareModal.classList.remove('hidden'); 
-    }
+    if (shareModal) shareModal.classList.remove('hidden'); 
 };
 
 window.closeShareModal = () => document.getElementById('share-modal').classList.add('hidden'); 
 
- 
-
 window.shareToPlatform = (platform) => { 
-
     const url = encodeURIComponent(currentShareData.url); 
-
     const text = encodeURIComponent(`${currentShareData.title}\n${currentShareData.text}`); 
-
     if (platform === 'facebook') window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank', 'width=600,height=400'); 
-
     else if (platform === 'messenger') window.open(`https://www.facebook.com/dialog/send?link=${url}&app_id=291494419107518&redirect_uri=${url}`, '_blank', 'width=600,height=400'); 
-
     else if (platform === 'telegram') window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank', 'width=600,height=400'); 
-
     else if (platform === 'whatsapp') window.open(`https://api.whatsapp.com/send?text=${text}%20${url}`, '_blank', 'width=600,height=400'); 
-
     else if (platform === 'copy') { 
-
         navigator.clipboard.writeText(`${currentShareData.title}\n${currentShareData.url}`).then(() => { alert('Sao chép liên kết thành công!'); closeShareModal(); }); 
-
     } 
-
 }; 
-
- 
 
 window.openNewsModal = () => { if (!isSuperAdmin()) { alert('Chỉ dành cho người tạo trang web!'); return; } document.getElementById('news-modal').classList.remove('hidden'); }; 
-
 window.closeNewsModal = () => document.getElementById('news-modal').classList.add('hidden'); 
-
 window.openEditNewsModal = (id, title, category, content) => { 
-
     if (!isSuperAdmin()) { alert('Chỉ dành cho người tạo trang web!'); return; } 
-
     document.getElementById('edit-news-id').value = id; 
-
     document.getElementById('edit-news-title').value = title; 
-
     document.getElementById('edit-news-category').value = category; 
-
     document.getElementById('edit-news-content').value = content; 
-
     document.getElementById('edit-news-modal').classList.remove('hidden'); 
-
 }; 
-
 window.closeEditNewsModal = () => document.getElementById('edit-news-modal').classList.add('hidden'); 
 
- 
-
 window.saveNews = async () => { 
-
     if (!isSuperAdmin()) return; 
-
     const title = document.getElementById('news-title').value; 
-
     const category = document.getElementById('news-category').value; 
-
     const content = document.getElementById('news-content').value; 
-
     if (!title || !content) return alert('Vui lòng điền đầy đủ thông tin'); 
-
     await addDoc(collection(db, "news"), { title, category, content, date: new Date().toLocaleString('lo-LA'), likes: [] }); 
-
     alert('Thêm tin tức thành công!'); closeNewsModal(); loadNews(); 
-
 }; 
-
- 
 
 window.updateNews = async () => { 
-
     if (!isSuperAdmin()) return; 
-
     const id = document.getElementById('edit-news-id').value; 
-
     const title = document.getElementById('edit-news-title').value; 
-
     const category = document.getElementById('edit-news-category').value; 
-
     const content = document.getElementById('edit-news-content').value; 
-
     if (!title || !content) return alert('Vui lòng điền đầy đủ thông tin'); 
-
     await updateDoc(doc(db, "news", id), { title, category, content }); 
-
     alert('Sửa tin tức thành công!'); closeEditNewsModal(); loadNews(); 
-
 }; 
-
- 
 
 window.deleteNewsItem = async (id) => { 
     if (!isSuperAdmin()) return; 
     if (confirm('Bạn có chắc chắn muốn xóa tin tức này không?')) { 
         try {
-            // 1. ລົບໂພສออกจาก Firestore Database
             await deleteDoc(doc(db, "news", id)); 
-
-            // 2. 🔄 ວົນລູບລົບການແຈ້ງເຕືອນ (Notifications) ທີ່ກ່ຽວຂ້ອງກັບ postId ນີ້ອອກຈາກ Storage ຂອງທຸກຄົນທີ່ເກັບໄວ້
-            // ໂດຍການກວດສອບ Key 'user_notifications_*'
             for (let i = 0; i < localStorage.length; i++) {
                 const key = localStorage.key(i);
                 if (key && key.startsWith('user_notifications_')) {
                     let userNotifs = JSON.parse(localStorage.getItem(key) || '[]');
-                    // กรองเอาเฉพาะอันທີ່ບໍ່ໄດ້ລິ້ງກັບ id ໂພສນີ້
                     userNotifs = userNotifs.filter(n => n.linkId !== id);
                     localStorage.setItem(key, JSON.stringify(userNotifs));
                 }
             }
-
-            // 3. ອັບເດດ UI ຂອງການແຈ້ງເຕືອນ ແລະ ໂພສຂ່າວຄືນໃໝ່
             loadUserNotifications();
             updateNotificationUI();
             loadNews(); 
-            
             alert('Xóa tin tức và thông báo liên quan thành công!');
         } catch (e) {
             alert('Lỗi khi xóa: ' + e.message);
         }
     } 
 };
- 
 
 const uploadMediaSmart = (file) => { 
-
     return new Promise((resolve, reject) => { 
-
         const reader = new FileReader(); 
-
         reader.readAsDataURL(file); 
-
         reader.onload = async () => { 
-
             try { 
-
                 const base64Data = reader.result; 
-
                 const response = await fetch(DRIVE_WEB_APP_URL, { 
-
                     method: "POST", 
-
                     body: JSON.stringify({ 
-
                         room: currentRoomUser || "Admin", 
-
                         filename: `video_${Date.now()}.webm`, 
-
                         filedata: base64Data 
-
                     }) 
-
                 }); 
-
                 const result = await response.json(); 
-
                 if (result.status === "success") { 
-
                     resolve({ type: 'video', url: result.webViewUrl }); 
-
                 } else { 
-
                     reject(new Error(result.message || "Tải lên thất bại")); 
-
                 } 
-
             } catch (err) { 
-
                 reject(err); 
-
             } 
-
         }; 
-
         reader.onerror = (error) => reject(error); 
-
     }); 
-
 }; 
-
- 
 
 function getWeekNumber(d) { 
-
     d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); 
-
     d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7)); 
-
-    return `${d.getUTCFullYear()}-W${Math.ceil((((d - new Date(Date.UTC(d.getUTCFullYear(),0,1))) / 86400000) + 1)/7)}`; 
-
+    const weekNo = Math.ceil((((d - new Date(Date.UTC(d.getUTCFullYear(),0,1))) / 86400000) + 1)/7);
+    return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`; 
 } 
-
- 
 
 function checkVideoDuration(file) { 
-
     return new Promise((resolve) => { 
-
         const video = document.createElement('video'); 
-
         video.preload = 'metadata'; 
-
         video.onloadedmetadata = function() { 
-
             window.URL.revokeObjectURL(video.src); 
-
             resolve(video.duration); 
-
         }; 
-
         video.onerror = function() { 
-
             resolve(0);  
-
         }; 
-
         video.src = URL.createObjectURL(file); 
-
     }); 
-
 } 
 
- 
+// 🔑 ກວດສອບວ່າຫ້ອງນີ້ໄດ້ຮັບສິດສົ່ງໃໝ່ຈາກ Admin ແລ້ວບໍ
+async function hasResubmitPermission(room, weekTag) {
+    try {
+        const permId = `${room}_${weekTag}`;
+        const permSnap = await getDoc(doc(db, "resubmit_permissions", permId));
+        return permSnap.exists() && permSnap.data().allowed === true;
+    } catch (e) {
+        console.error("Check resubmit permission error:", e);
+        return false;
+    }
+}
 
+// 📩 ຜູ້ໃຊ້ກົດຂໍສິດສົ່ງລາຍງານໃໝ່ນຳ Admin
+window.requestResubmitPermission = async (weekTag) => {
+    if (!currentRoomUser || currentRoomUser.includes('Admin') || currentRoomUser.includes('Người tạo')) {
+        alert('Vui lòng đăng nhập bằng ID phòng trước!');
+        document.getElementById('room-login-modal').classList.remove('hidden');
+        return;
+    }
+    try {
+        const targetWeek = weekTag || getWeekNumber(new Date());
+        const permId = `${currentRoomUser}_${targetWeek}`;
+        await setDoc(doc(db, "resubmit_permissions", permId), {
+            room: currentRoomUser,
+            weekTag: targetWeek,
+            allowed: false,
+            requested: true,
+            requestedAt: new Date(),
+            dateText: new Date().toLocaleString('lo-LA')
+        }, { merge: true });
+
+        await addDoc(collection(db, "admin_chats"), {
+            sender: `📩 Yêu cầu cấp quyền gửi lại [${currentRoomUser}]`,
+            text: `Phòng ${currentRoomUser} xin cấp quyền gửi lại báo cáo video cho tuần ${targetWeek}.`,
+            time: new Date().toLocaleTimeString('lo-LA', { hour: '2-digit', minute: '2-digit' }),
+            timestamp: new Date()
+        });
+
+        alert('✅ Đã gửi yêu cầu cấp quyền gửi lại đến Admin! Vui lòng chờ Admin phê duyệt.');
+    } catch (e) {
+        alert('Lỗi gửi yêu cầu: ' + e.message);
+    }
+};
+
+// ✅ Admin ອະນຸມັດສິດໃຫ້ຫ້ອງສົ່ງລາຍງານໃໝ່ໃນອາທິດນັ້ນໄດ້
+window.grantResubmitPermission = async (room, weekTag) => {
+    if (userRole !== 'admin') {
+        alert('⚠️ Chỉ dành cho Admin!');
+        return;
+    }
+    const targetWeek = weekTag || getWeekNumber(new Date());
+    try {
+        const permId = `${room}_${targetWeek}`;
+        await setDoc(doc(db, "resubmit_permissions", permId), {
+            room: room,
+            weekTag: targetWeek,
+            allowed: true,
+            requested: false,
+            grantedBy: currentRoomUser,
+            grantedAt: new Date()
+        }, { merge: true });
+
+        alert(`✅ Đã cấp quyền gửi lại báo cáo cho Phòng ${room} (Tuần ${targetWeek})!`);
+        renderMemberReports();
+    } catch (e) {
+        alert('Lỗi cấp quyền: ' + e.message);
+    }
+};
+
+// 🔒 Admin ຍົກເລີກ / ປິດສິດສົ່ງໃໝ່
+window.revokeResubmitPermission = async (room, weekTag) => {
+    if (userRole !== 'admin') {
+        alert('⚠️ Chỉ dành cho Admin!');
+        return;
+    }
+    const targetWeek = weekTag || getWeekNumber(new Date());
+    try {
+        const permId = `${room}_${targetWeek}`;
+        await setDoc(doc(db, "resubmit_permissions", permId), {
+            room: room,
+            weekTag: targetWeek,
+            allowed: false,
+            revokedBy: currentRoomUser,
+            revokedAt: new Date()
+        }, { merge: true });
+
+        alert(`🔒 Đã thu hồi quyền gửi lại của Phòng ${room} (Tuần ${targetWeek}).`);
+        renderMemberReports();
+    } catch (e) {
+        alert('Lỗi thu hồi quyền: ' + e.message);
+    }
+};
+
+// 🚀 ສົ່ງບົດລາຍງານວິດີໂອ (1 ຄັ້ງ/ອາທິດ, ທຸກວັນ-ທຸກເວລາ, ຕ້ອງຂໍສິດນຳ Admin ຖ້າສົ່ງຊ້ຳ)
 window.submitMemberReport = async () => { 
-
     if (!currentRoomUser || currentRoomUser.includes('Admin') || currentRoomUser.includes('Người tạo')) { 
-
         alert('Vui lòng đăng nhập bằng ID phòng trước!'); 
-
-        document.getElementById('room-login-modal').classList.remove('hidden'); return; 
-
+        document.getElementById('room-login-modal').classList.remove('hidden'); 
+        return; 
     } 
-
- 
 
     const now = new Date(); 
-
-    if (now.getDay() !== 0) { alert('⚠️ Hệ thống chỉ cho phép gửi vào Chủ Nhật!'); return; } 
-
-    const totalMinutesNow = now.getHours() * 60 + now.getMinutes(); 
-
-    if (totalMinutesNow < 960 || totalMinutesNow > 1140) { alert('⚠️ Thời gian gửi: 16:00 - 19:00!'); return; } 
-
- 
-
-    const name = document.getElementById('member-name').value; 
-
-    const description = document.getElementById('member-task-desc').value; 
-
+    const nameInput = document.getElementById('member-name');
+    const descInput = document.getElementById('member-task-desc');
     const fileInput = document.getElementById('member-media-files'); 
-
     const statusText = document.getElementById('member-upload-status'); 
 
+    const name = nameInput ? nameInput.value.trim() : ''; 
+    const description = descInput ? descInput.value.trim() : ''; 
+
     if (!name || !description) return alert('Vui lòng điền đầy đủ thông tin'); 
+    if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+        return alert('Vui lòng bật camera quay video trước khi gửi!'); 
+    }
 
- 
+    const videoFile = fileInput.files[0]; 
 
-    const files = fileInput.files; 
-
-    if (files.length === 0) return alert('Vui lòng bật camera quay video trước khi gửi!'); 
-
- 
-
-    const videoFile = files[0]; 
-
- 
-
-    statusText.innerText = `⏳ Đang kiểm tra độ dài video...`; 
-
+    if (statusText) statusText.innerText = `⏳ Đang kiểm tra độ dài video...`; 
     const duration = await checkVideoDuration(videoFile); 
-
     if (duration > 62) { 
-
         alert(`❌ Video quá dài (${Math.round(duration)} giây)! Hệ thống quy định độ dài video tối đa không quá 1 phút.`); 
-
-        statusText.innerText = '⚠️ Vui lòng quay lại video có độ dài không quá 1 phút!'; 
-
+        if (statusText) statusText.innerText = '⚠️ Vui lòng quay lại video có độ dài không quá 1 phút!'; 
         return; 
-
     } 
-
- 
 
     const currentWeekStr = getWeekNumber(now); 
-
     const reportsSnap = await getDocs(collection(db, "member_reports")); 
-
-    let submitted = false; 
-
+    let alreadySubmittedThisWeek = false; 
     reportsSnap.forEach(docSnap => { 
-
-        if (docSnap.data().room === currentRoomUser && docSnap.data().weekTag === currentWeekStr) submitted = true; 
-
+        const d = docSnap.data();
+        if (d.room === currentRoomUser && d.weekTag === currentWeekStr) {
+            alreadySubmittedThisWeek = true; 
+        }
     }); 
 
-    if (submitted) return alert('⚠️ Phòng của bạn đã gửi báo cáo cho tuần này rồi!'); 
+    const canResubmit = alreadySubmittedThisWeek ? await hasResubmitPermission(currentRoomUser, currentWeekStr) : false;
 
- 
+    if (alreadySubmittedThisWeek && !canResubmit) {
+        const wantRequest = confirm(
+            `⚠️ Phòng của bạn đã gửi báo cáo cho tuần này (${currentWeekStr}) rồi.\n\n` +
+            `Mỗi tuần chỉ được gửi 1 lần (vào ngày và giờ bất kỳ). Nếu muốn gửi lại, bạn cần xin Admin cấp quyền trước.\n\n` +
+            `Bạn có muốn gửi yêu cầu xin quyền gửi lại đến Admin ngay không?`
+        );
+        if (wantRequest) {
+            await requestResubmitPermission(currentWeekStr);
+        }
+        return;
+    }
 
-    statusText.innerText = `⏳Đang tải video trực tiếp lên Google Drive...`; 
-
+    if (statusText) statusText.innerText = `⏳ Đang tải video trực tiếp lên Google Drive...`; 
     try { 
-
         let mediaItems = []; 
-
         const uploadedMedia = await uploadMediaSmart(videoFile); 
-
         mediaItems.push(uploadedMedia); 
 
- 
-
-        statusText.innerText = `⏳ Đang lưu báo cáo...`; 
-
+        if (statusText) statusText.innerText = `⏳ Đang lưu báo cáo...`; 
         await addDoc(collection(db, "member_reports"), { 
-
-            room: currentRoomUser, name, description, mediaItems, date: new Date().toLocaleString('lo-LA'), weekTag: currentWeekStr, approved: false, createdAt: new Date() 
-
+            room: currentRoomUser, 
+            name, 
+            description, 
+            mediaItems, 
+            date: new Date().toLocaleString('lo-LA'), 
+            weekTag: currentWeekStr, 
+            isResubmission: alreadySubmittedThisWeek && canResubmit,
+            approved: false, 
+            createdAt: new Date() 
         }); 
 
+        // ໃຊ້ສິດສົ່ງໃໝ່ແລ້ວໃຫ້ປິດສິດກັບຄືນ
+        if (alreadySubmittedThisWeek && canResubmit) {
+            const permId = `${currentRoomUser}_${currentWeekStr}`;
+            await setDoc(doc(db, "resubmit_permissions", permId), {
+                allowed: false,
+                usedAt: new Date()
+            }, { merge: true });
+        }
+
         alert('🎉 Gửi báo cáo video thành công!'); 
-
-        document.getElementById('member-name').value = ''; 
-
-        document.getElementById('member-task-desc').value = ''; 
-
+        if (nameInput) nameInput.value = ''; 
+        if (descInput) descInput.value = ''; 
         fileInput.value = ''; 
-
-        statusText.innerText = '⚠️Hệ thống kiểm tra độ dài video không được vượt quá 60 giây và sẽ tự động tải lên Google Drive'; 
-
-        loadMemberReports(); loadFullScoreSummary(); 
-
-    } catch (e) { alert(e.message); statusText.innerText = '❌ Tải lên thất bại'; } 
-
+        if (statusText) statusText.innerText = '⚠️ Mỗi tuần gửi 1 lần (ngày/giờ bất kỳ), video tối đa 60 giây và tự động tải lên Google Drive'; 
+        
+        await loadMemberReports(); 
+        await loadFullScoreSummary(); 
+    } catch (e) { 
+        alert(e.message); 
+        if (statusText) statusText.innerText = '❌ Tải lên thất bại'; 
+    } 
 }; 
 
- 
-
 async function loadMemberReports() { 
-
     const container = document.getElementById('member-reports-container'); 
-
     if (!container) return; 
-
     try { 
-
         const snapshot = await getDocs(collection(db, "member_reports")); 
-
         allMemberReports = []; 
-
         snapshot.forEach(docSnap => allMemberReports.push({ id: docSnap.id, ...docSnap.data() })); 
-
         renderMemberReports(); 
-
     } catch (e) { container.innerHTML = `<div class="text-center py-6 text-red-400">Lỗi: ${e.message}</div>`; } 
-
 } 
-
- 
 
 function isImageItem(item) { 
-
     if (!item) return false; 
-
     if (typeof item === 'string') { 
-
         return item.startsWith('data:image/') || item.match(/\.(jpeg|jpg|png|gif|webp)$/i); 
-
     } 
-
     if (item.type === 'image') return true; 
-
     if (item.url && (item.url.startsWith('data:image/') || item.url.match(/\.(jpeg|jpg|png|gif|webp)$/i))) return true; 
-
     return false; 
-
 } 
-
- 
 
 function renderMemberReports() { 
     const container = document.getElementById('member-reports-container'); 
     if (!container) return; 
 
-    // 🌍 ດຶງຄຳແປຕາມພາສາປັດຈຸບັນຈາກໄຟລ໌ສ່ວນກາງ (common.js) ໂດຍອັດຕະໂນມັດ
     const t = typeof getTranslationLabels === 'function' ? getTranslationLabels() : {
         room: "Phòng", sender: "Người gửi", approved: "Đã phê duyệt", pending: "Chờ phê duyệt",
         noReports: "Chưa có báo cáo", imageAction: "Hình ảnh hoạt động", videoDrive: "Video trên Google Drive",
@@ -1837,7 +1611,6 @@ function renderMemberReports() {
             items = rep.mediaUrls.map(u => ({ type: isImageItem(u) ? 'image' : 'video', url: u })); 
         } 
 
-        // 🔄 ໃຊ້ຟັງຊັນແປພາສາສ່ວນກາງສຳລັບລາຍລະອຽດ (ເຊັ່ນ: ຂໍ້ຄວາມປັບຄະແນນພິເສດ 6 ພາສາ)
         const displayDesc = typeof getTranslatedReportDesc === 'function' ? getTranslatedReportDesc(rep.description) : (rep.description || '');
 
         return ` 
@@ -1873,250 +1646,134 @@ function renderMemberReports() {
                         } 
                     }).join('')} 
                 </div> 
-                <div class="flex justify-end space-x-2 pt-2"> 
+                <div class="flex flex-wrap justify-end gap-2 pt-2"> 
                     ${userRole === 'admin' ? ` 
-                        ${!rep.approved ? `<button onclick="approveMemberReport('${rep.id}')" class="text-xs bg-emerald-600 px-3 py-1.5 rounded-lg text-white font-medium">✅ ${t.approveBtn}</button>` : ''} 
-                        ${isSuperAdmin() ? `<button onclick="deleteMemberReport('${rep.id}')" class="text-xs bg-red-950 px-3 py-1.5 rounded-lg text-red-300">${t.deleteReportBtn}</button>` : ''} 
+                        ${!rep.approved ? `<button onclick="approveMemberReport('${rep.id}')" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-lg text-white font-medium">✅ ${t.approveBtn}</button>` : ''} 
+                        ${rep.room && rep.weekTag && !String(rep.weekTag).startsWith('special_adjustment_') ? `
+                            <button onclick="grantResubmitPermission('${rep.room}', '${rep.weekTag}')" class="text-xs bg-amber-600 hover:bg-amber-500 px-3 py-1.5 rounded-lg text-white font-medium">🔓 Cấp quyền gửi lại</button>
+                            <button onclick="revokeResubmitPermission('${rep.room}', '${rep.weekTag}')" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg text-slate-200 font-medium">🔒 Khóa gửi lại</button>
+                        ` : ''}
+                        ${isSuperAdmin() ? `<button onclick="deleteMemberReport('${rep.id}')" class="text-xs bg-red-950 hover:bg-red-900 px-3 py-1.5 rounded-lg text-red-300">${t.deleteReportBtn}</button>` : ''} 
                     ` : ''} 
                 </div> 
             </div> 
         `; 
     }).join(''); 
 }
- 
 
 window.approveMemberReport = async (reportId) => { 
-
     if (userRole !== 'admin') { alert('⚠️ Chỉ dành cho Admin!'); return; } 
-
     const report = allMemberReports.find(r => r.id === reportId); 
-
     if (!report) return; 
 
- 
-
     try { 
-
         await updateDoc(doc(db, "member_reports", reportId), { approved: true }); 
-
         await addDoc(collection(db, "cyber_tasks"), { 
-
             title: `${report.room || ''} - Bởi: ${report.name}`, 
-
             description: report.description, 
-
             mediaItems: report.mediaItems || [], 
-
             date: report.date || new Date().toLocaleString('lo-LA') 
-
         }); 
-
         alert('Phê duyệt thành công!'); 
-
         loadMemberReports(); loadCyberTasks(); loadFullScoreSummary(); 
-
     } catch (e) { alert('Lỗi: ' + e.message); } 
-
 }; 
-
- 
 
 window.deleteMemberReport = async (id) => { 
-
     if (!isSuperAdmin()) { alert('Chỉ dành cho người tạo trang web!'); return; } 
-
     if (confirm('Bạn có chắc chắn muốn xóa báo cáo này không?')) { await deleteDoc(doc(db, "member_reports", id)); loadMemberReports(); loadFullScoreSummary(); } 
-
 }; 
-
- 
 
 async function loadCyberTasks() { 
-
     const container = document.getElementById('cyber-container'); 
-
     if (!container) return; 
-
     try { 
-
         const snapshot = await getDocs(collection(db, "cyber_tasks")); 
-
         allCyberTasks = []; 
-
         snapshot.forEach(docSnap => allCyberTasks.push({ id: docSnap.id, ...docSnap.data() })); 
-
         document.getElementById('stat-cyber-done').innerText = `${allCyberTasks.length} / ${allCyberTasks.length}`; 
-
         renderCyberTasks(); 
-
     } catch (e) { container.innerHTML = `<div class="text-center py-12 text-red-400">Lỗi: ${e.message}</div>`; } 
-
 } 
-
- 
 
 function renderCyberTasks() { 
-
     const container = document.getElementById('cyber-container'); 
-
     if (!container) return; 
-
     if (allCyberTasks.length === 0) { container.innerHTML = `<div class="text-center py-12 text-slate-500 bg-slate-800/85 rounded-2xl border border-slate-700">Chưa có mục nào</div>`; return; } 
-
     container.innerHTML = allCyberTasks.map(task => { 
-
         let items = task.mediaItems || []; 
-
         if (items.length === 0 && task.mediaUrls) { 
-
             items = task.mediaUrls.map(u => ({ type: isImageItem(u) ? 'image' : 'video', url: u })); 
-
         } 
-
         return ` 
-
             <div class="bg-slate-800/85 backdrop-blur border border-emerald-600 bg-emerald-950/25 rounded-2xl p-5 shadow-lg animate-fade-in space-y-3"> 
-
                 <div class="flex items-center justify-between"> 
-
                     <div class="flex items-center space-x-3"> 
-
                         <input type="checkbox" checked disabled class="w-5 h-5 accent-emerald-500"> 
-
                         <div> 
-
                             <h4 class="font-bold text-emerald-300 text-base">${task.title}</h4> 
-
                             <p class="text-[11px] text-emerald-400/90 mt-0.5">📅 Ngày giờ: ${task.date || ''}</p> 
-
                             <p class="text-xs text-slate-300 mt-1">${task.description || ''}</p> 
-
                         </div> 
-
                     </div> 
-
                     ${userRole === 'admin' && isSuperAdmin() ? `<button onclick="deleteCyberTask('${task.id}')" class="text-xs bg-red-950 px-3 py-1 rounded-lg text-red-300">Xóa</button>` : ''} 
-
                 </div> 
-
                 <div class="grid grid-cols-1 gap-2 mt-3 pt-3 border-t border-slate-700"> 
-
                     ${items.map(item => { 
-
                         const isImg = isImageItem(item); 
-
                         const mediaUrl = item.url || item; 
-
                         if (isImg) { 
-
                             return ` 
-
                                 <div class="relative group bg-slate-950 p-2 rounded-xl border border-slate-700 text-center space-y-2"> 
-
                                     <span class="text-xs text-emerald-400 font-bold block">📷 Hình ảnh hoạt động</span> 
-
                                     <img src="${mediaUrl}" alt="Task Image" class="max-h-64 mx-auto rounded-lg object-contain cursor-pointer hover:opacity-95 transition" onclick="window.open('${mediaUrl}')"> 
-
                                 </div> 
-
                             `; 
-
                         } else { 
-
                             return ` 
-
                                 <div class="relative group bg-slate-950 p-3 rounded-xl border border-slate-700 text-center space-y-2"> 
-
                                     <span class="text-xs text-emerald-400 font-bold block">📁 Video trên Google Drive</span> 
-
                                     <a href="${mediaUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-blue-600 hover:bg-blue-500 text-white text-xs px-4 py-2 rounded-xl shadow transition font-medium">🔗 Mở xem video trong Google Drive</a> 
-
                                 </div> 
-
                             `; 
-
                         } 
-
                     }).join('')} 
-
                 </div> 
-
             </div> 
-
         `; 
-
     }).join(''); 
-
 } 
 
- 
-
 window.openCyberModal = () => { if (!isSuperAdmin()) { alert('Chỉ dành cho người tạo trang web!'); return; } document.getElementById('cyber-modal').classList.remove('hidden'); }; 
-
 window.closeCyberModal = () => document.getElementById('cyber-modal').classList.add('hidden'); 
 
- 
-
 window.saveCyberTaskVideo = async () => { 
-
     if (!isSuperAdmin()) return; 
-
     const title = document.getElementById('cyber-task-title').value; 
-
     const description = document.getElementById('cyber-task-desc').value; 
-
     const files = document.getElementById('cyber-media-files').files; 
-
     if (!title) return alert('Vui lòng nhập tiêu đề'); 
-
     if (files.length === 0) return alert('Vui lòng chọn hình ảnh hoặc video'); 
 
- 
-
     const statusText = document.getElementById('upload-status'); 
-
     statusText.innerText = `⏳ Đang xử lý tệp...`; 
-
     try { 
-
         let mediaItems = []; 
-
         const uploadedMedia = await uploadMediaSmart(files[0]); 
-
         mediaItems.push(uploadedMedia); 
 
- 
-
         await addDoc(collection(db, "cyber_tasks"), { title, description, mediaItems, date: new Date().toLocaleString('lo-LA') }); 
-
         alert('Thêm mục thành công!'); 
-
         closeCyberModal(); loadCyberTasks(); switchTab('cyber'); 
-
     } catch (e) { alert(e.message); statusText.innerText = '❌ Tải lên thất bại'; } 
-
 }; 
-
- 
 
 window.deleteCyberTask = async (id) => { 
-
     if (!isSuperAdmin()) return; 
-
     if (confirm('Bạn có chắc chắn muốn xóa mục này không?')) { await deleteDoc(doc(db, "cyber_tasks", id)); loadCyberTasks(); } 
-
 }; 
-
- 
 
 window.filterCategory = (cat) => { 
-
     if (cat === 'all') renderNews(allNews); 
-
     else renderNews(allNews.filter(n => n.category === cat)); 
-
-}; 
-
-
-
-
+};
