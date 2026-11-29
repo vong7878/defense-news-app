@@ -73,24 +73,7 @@
             });
         }
     })();
-    <script>
-      function changeLanguage(lang) {
-            localStorage.setItem('selected_lang', lang);
-            window.location.href = `index_${lang}.html`;
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const path = window.location.pathname;
-            const select = document.getElementById('language-selector');
-            if (select) {
-                if (path.includes('_th.html')) select.value = 'th';
-                else if (path.includes('_lo.html')) select.value = 'la';
-                else if (path.includes('_vn.html')) select.value = 'vn';
-                else if (path.includes('_ch.html')) select.value = 'ch';
-                else if (path.includes('_kr.html')) select.value = 'kr';
-                else if (path.includes('_en.html') || path.endsWith('index.html')) select.value = 'en';
-            }
-        });
+ 
 </script>
 </head> 
 
